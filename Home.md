@@ -1,7 +1,6 @@
 Welcome to the ObstacleScript wiki!
 
-Cheat sheet chat commands for level development:
-
+## Cheat sheet chat commands for level development:
 
 | Command | Arguments | Description |
 | --- | --- | --- |
@@ -17,4 +16,8 @@ Cheat sheet chat commands for level development:
 | SPAWN | (int)idx1, (int)idx2... | Spawn one or multiple assets by index as live. |
 | TEST | (int)idx1, (int)idx2... | Spawn one or multiple assets by index as dummies. |
 
+
+
 ## Saving descriptions
+
+You can save descriptions on assets by adding a $ as the first character of the description when loading. This description will be put back on the asset when it loads (excluding the $ if loaded live). Useful for giving multiple configurations to a single object type. For an example, the trigger uses the description for config: ```[(vec)scale, (str)id, (int)flags]```.
