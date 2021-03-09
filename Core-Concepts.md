@@ -10,21 +10,39 @@ Core terms:
 |Portal| A script that links Assets with the level|
 |HUD|The XOBJ HUD|
 |Level DB|In SL database that stores information on where/how Assets should spawn.|
+|Spread|Many function definitions use a "spread" type, which is just a fancy way of saying that they take a vaiable number of arguments joined by a + symbol. For an instance, the third argument of runMethod is a spread. So if you did: `runMethod("TargetScriptUUID", "TargetScriptName", "Argument 1" + "Argument 2")`, then "Argument 1" and "Argument 2" are sent as separate arguments that can be captured with argStr(0) and argStr(1), and not as "Argument 1Argument 2" as you'd expect when combining strings with + |
 
 
 # The library
 
+The library is split into the following sections:
+
 ### Core
+
+These are files stored directly in the root directory, such as index.lsl, begin.lsl, and end.lsl. These contain macros and definitions that affect the entire framework. Such as the definition of runMethod.
 
 ### Headers
 
+Header files live in /headers and use the file extension `.lsh`. There's nothing special about this extension, but it makes it easier in your editor to figure out if you're working on a header file or module file. Headers contain event/method definitions, and macros to make using these events and methods easier. All the headers in the main project are included in index.lsl, so you don't need to worry about including them manually.
+
 ### Modules
 
-### Local 
+Modules are files that contain the actual code. They should generally have one job, which should be defined in the header. Such as the Gui module should handle the user interface on your HUD, and the Interact module should handle the E to interact things for the HUD.
+
+For more info about what makes up an ObstacleScript module, see [Module Dissection](Module%20%Dissection)
+
+### Local
+
+Local are event bindings for built in LSL events, and custom ObstacleScript overrides for these. Such as `timer(){}` being replaced by a better one that lets you set intervals, timeouts, and control many timers at once. Or the listen handler which also handles Method communication between scripts.
 
 ### Resources
 
+Resources are macro "packages" that are there to simplify level creation. For an instance, if you don't want to write your own dialog manager for the Level Controller, you can use templates in DialogHelper. It also contains useful functions and macros like teleporting all players in a ring etc.
+
 ### Obstacle headers
+
+These are custom headers for specific obstacles, detailing what channel they communicate on and what syntax messages they use. Most obstacles use a short direct way of communicating by passing JSON lists directly through llRegionSay to, since it's faster than using standard methods.
+
 
 
 
@@ -110,13 +128,13 @@ The core philosophy of xMod is that the level controller (the board that control
 
 Exceptions can be used when an item needs as quick of a reaction time as possible, or when offloading their behavior to the level controller would eat too much script memory (such as the shimmy walls).
 
-
+**Some assets are auto loaded from the HUD. If you want to change a behavior of a built in asset, make your changes and rename it before putting it back into the Level Controller.**
 
 
 
 # Asset Injections
 
-Items can be injected into the players HUDs by the level controller. Todo.
+Items can be injected into the players HUDs by the level controller, such as the balloon attachment. You do this by placing them into the Level Controller, and when a player joins, the attachment gets injected into their HUD. Caveats:
 
-
-# Helpers
+* The injected asset must be full perm.
+* The inject asset's name must start with `HUD:`
