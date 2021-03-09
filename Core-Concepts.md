@@ -1,3 +1,17 @@
+Core terms:
+
+|Term | Explanation |
+|---|---|
+|Game Controller| A prim in a level that contains all the code that controls the level. In the obstacle course levels it's the "Join Game" pad. |
+|Event| ObstacleScript is event driven, everything happens in the event block. |
+|Method| A way of sending data from one script to another, including inter-linkset. |
+|Module| A script that's using the ObstacleScript event handler |
+|Asset| An object spawned in a level|
+|Portal| A script that links Assets with the level|
+|HUD|The XOBJ HUD|
+|Level DB|In SL database that stores information on where/how Assets should spawn.|
+
+
 # The library
 
 ### Core
