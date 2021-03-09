@@ -1,7 +1,10 @@
-# Events and code
+# The HUD
 
 
+# Events
 
+
+# Methods
 
 
 # Level DB
@@ -24,6 +27,9 @@ The core philosophy of xMod is that the level controller (the board that control
 Exceptions can be used when an item needs as quick of a reaction time as possible, or when offloading their behavior to the level controller would eat too much script memory (such as the shimmy walls).
 
 
-# HUD Assets & Attachments
+# Asset Injections
 
 Items can be injected into the players HUDs by the level controller. Todo.
+
+
+# Helpers
