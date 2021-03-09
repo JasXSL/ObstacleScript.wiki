@@ -15,6 +15,9 @@ Welcome to the ObstacleScript wiki!
 | LIVE | (str)group="" | Same as above, but spawns as live. |
 | SPAWN | (int)idx1, (int)idx2... | Spawn one or multiple assets by index as live. |
 | TEST | (int)idx1, (int)idx2... | Spawn one or multiple assets by index as dummies. |
+| A2R | (vec)degrees | Takes a vector of degrees and ownersays a rotation. Ex A2R <0,0,90> -> <0.00000, 0.00000, 0.70711, 0.70711> |
+| VEC | (str)formula | Adds or subtracts multiple vectors and ownersays the result. Ex: "<1,0,0>+<-1,0,0>" -> "<0,0,0>" |
+
 
 
 
