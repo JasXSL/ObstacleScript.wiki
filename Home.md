@@ -1,5 +1,16 @@
 Welcome to the ObstacleScript wiki!
 
+# Getting started
+
+1. [Install the library](Install%20the%20Library).
+2. [Core Concepts](Core%20Concepts).
+3. Making a level.
+    * [Setting up a Level](Level%20Setup)
+    * [Making an Obstacle Course](Obstacle%20Course%20Tutorial)
+
+
+
+
 ## Cheat sheet chat commands for level development:
 
 | Command | Arguments | Description |
