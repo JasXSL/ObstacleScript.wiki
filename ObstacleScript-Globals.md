@@ -95,6 +95,8 @@ Custom handlers:
 
 #### USE_PLAYERS
 
+This definition allows you to automatically get a PLAYER list added as a global, which is auto updated with a list of players in the game.
+
 |Definition|Type|Description|
 |---|---|---|
 | list PLAYERS | global | Contains an auto updated list of player keys in the current game |
@@ -104,11 +106,31 @@ Custom handlers:
 
 #### USE_TIMER
 
-Todo: Continue here
+This definition allows you to use the built in multi timer system.
 
-#### 
+|Definition|Type|Description|
+|---|---|---|
+| handleTimer( id ) | Event | Handles a specific timer by id, ex `handleTimer("myTimer") ...code... end` |
+| onTimer( id ) | Event | Handles all timers, you'll have to filter by the id variable manually ex `onTimer( id ) llOwnerSay("Timer "+id+" triggered"); end` |
+| setTimeout( string id, float time ) | function | Sets a timer to run once, capture the timer with the handleTimer or onTimer event listeners. id is a string and time is in seconds. Starting a timer with the same id as another removes the first one. |
+| setTimer( string id, float time ) | function | Synonym of above. |
+| setInterval( string id, float time ) | function | Sets a timer to repeat until you manually turn it off. Capture the timer with handleTimer or onTimer. Keep in mind that interval and timeout share the same IDs. |
+| unsetTimer( string id ) | function | Removes a timeout or interval |
+| unsetTimersThatStartWith( string id ) | function | Removes all timers that start with id |
 
 
+#### USE_LISTEN
+
+The listen handler is separate to the built in LSL events since it also needs to handle methods.
+
+|Definition|Type|Description|
+|---|---|---|
+| onListen( channel, message ) | event | Handles all listeners. If you're looking for the key of the object that sent the listen, use the event global SENDER_KEY |
+| addListen(channel) | function | Sets up a listener for everyone on channel. You can also use the LSL built in llListen() function instead of this |
+| handleListenTunnel() | event template | You shouldn't need to use this. This is used only by the root scripts in a linkset. In the HUD this is handled by Com, in an Asset it's handled in Portal, and in a level it's handled by Level. |
+| setupListenTunnel() | function | Same as above, you shouldn't need to use this. Used in root scripts onStateEntry to setup the main ObstacleScript communications |
+| handleDebug() | event template | As above, used in root scripts to handle the [Debug Console](Debug-Console) |
+| setupDebug( chan ) | function | Used in root scripts to setup the debug console |
 
 
 ## Events
