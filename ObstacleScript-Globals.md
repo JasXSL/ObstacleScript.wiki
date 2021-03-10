@@ -91,8 +91,6 @@ These are just wrappers around the default SL events.
 
 ### ObstacleScript custom events
 
-Custom handlers:
-
 #### USE_PLAYERS
 
 This definition allows you to automatically get a PLAYER list added as a global, which is auto updated with a list of players in the game.
