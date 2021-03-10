@@ -202,6 +202,9 @@ The ObstacleScript comes with a bunch of built in macros and shortcuts:
 | float prAngX( key target, varName ) | macro | `prAngX(prim, angle) -> float angle = -0.3;` | Creates a new float named the same as you put in varName, and assigns the angle offset from the calling object's positive X to that float. For an instance, if the scripted object has a ZERO rotation and the object we compare to is on the object's left. The angle will be PI/2. |
 | float myAngX( key target, varName ) | macro | `myAngX(prim, angle) -> float angle = -0.3;` | Inverse of above, checking the object's angular offset compared to the target. |
 | string j( str json, spread index ) | macro | `string val = j("{\"a":[1,2,3]}", "a", 1) -> "2"` | Fetches a value from a JSON string |
+| string allRound( var input ) | function | `string r = allRound(<1.3,1.8,0>); -> "<1,2,0>"` | Rounds a float, vector, or rotation, and returns a string. |
+| list _kfmConv( list input ) | function | `list conv = _kfmConv(["<0,0,0,1>","<1,2,3>"]); -> [<0,0,0,1>, <1,2,3>]` | Automatically typecasts lists and vectors from a JSON array into lists and vectors. Useful for things like keyframed motions. Rotations are also automatically normalized. |
+| warpPlayerToSurface( player, pos, rot, allowUnsit ) | function | `warpPlayerToSurface(llGetOwner(), <10,5,5>, ZERO_ROTATION, TRUE)` | Handy shortcut for teleporting a player to a surface using the RLV module. Does a raycast at the target position to get the surface, and then warps the player onto that surface. |
 
 
 
