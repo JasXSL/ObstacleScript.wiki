@@ -68,7 +68,34 @@ These can be used inside the main event handler.
 
 ## USE definitions
 
-These are definitions you can add to the top of your script to enable extra functionality.
+These are definitions you can add to the top of your script to enable extra functionality. See [Module Dissection](Module-Dissection) for info on how to set these up.
+
+Custom handlers:
+
+|
+
+Default internal events. These are just wrappers around the default SL events. 
+
+|Definition|Handler|
+|---|---|
+| USE_CONTROL | onControl( level, edge ) |
+| USE_STATE_ENTRY | onStateEntry() |
+| USE_SENSOR | onSensor( total ) |
+| USE_NO_SENSOR | onNoSensor() |
+| USE_OBJECT_REZ | onObjectRez( id ) |
+| USE_CHANGED | onChanged( change ) |
+| USE_RUN_TIME_PERMISSIONS | onRunTimePermissions( perm ) |
+| USE_ATTACH | onAttach( id ) |
+| USE_ON_REZ | onRez( nr ) |
+| USE_COLLISION_START | onCollisionStart( total ) |
+| USE_COLLISION_END | onCollisionEnd( total ) |
+| USE_TOUCH | onTouch( total ) |
+| USE_TOUCH_START | onTouchStart( total ) |
+| USE_TOUCH_END | onTouchEnd( total ) |
+
+
+
+
 
 
 ## Events
