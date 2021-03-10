@@ -196,20 +196,94 @@ end
 
 ### Breakdown
 
-```
-```
+A package file is a file that contains all the code for a module. Other scripts can interface with the module through the module's header file.
 
 ```
+#define USE_STATE_ENTRY
+#define USE_RUN_TIME_PERMISSIONS
+#define USE_ATTACH
+#define USE_TIMER
 ```
 
-```
-```
+At the start of the file, you define what built in features you want to use. In this case we want to use the SL event state_entry, which is mapped to onStateEntry in the event handler. USE_RUN_TIME_PERMISSIONS says to use the SL event run_time_permissions, which is mapped to onRunTimePermissions( perms ). USE_ATTACH is, as you probably guessed by now, the SL attach event, which is mapped to onAttach( id ). USE_TIMER enables the ObstacleScript [timer](Timer) handler.
 
 ```
+#include "ObstacleScript/index.lsl"
 ```
 
-```
-```
+Next we include the index file, which in turn includes all the header files and built in functions.
 
 ```
+bool DETACH;
+reqAttach(){
+    LevelRepo$canAttach();
+}
+detach(){
+
+	DETACH = TRUE;
+	if( !llGetAttached() )
+		llDie();
+	else if( llGetPermissions()&PERMISSION_ATTACH )
+		llDetachFromAvatar();
+	else
+		llRequestPermissions(llGetOwner(), PERMISSION_ATTACH);
+		
+}
 ```
+
+Next we define global functions and variables.
+
+```
+#include "ObstacleScript/begin.lsl"
+```
+
+Next we include the ObstacleScript event handler starter. After this point, all the code you enter will go into the event handler. You can now start using the built in events.
+
+```
+onStateEntry()
+    
+    Portal$scriptOnline();
+    LevelRepo$attSpawned();
+    if( !llGetAttached() && llGetStartParameter() ){
+        
+        reqAttach();
+        setInterval("chk", 3);
+	setInterval("och", 1);
+        
+    } 
+    
+end
+```
+
+* onStateEntry is basically the same as state_entry. Note that you don't use {} in ObstacleScript events.
+* `Portal$scriptOnline();` Needs to be called in any module loaded from the HUD in an Asset that uses the portal. In order to tell it that the script has been loaded. Usually it's put into onStateEntry since it's called when the Module is remoteloaded. Make sure you put any custom listeners before it though, to avoid asynchronisity issues.
+* `setInterval` sets a repeating timer. The first argument is the timer ID, the second is how often it should repeat.
+* `end` is just a fancy way of saying }, anyone's who's worked with Lua will recognize the syntax though.
+
+```
+handleOwnerMethod( AttachmentMethod$reqPerm )
+
+    llOwnerSay("@acceptpermission=add");
+    llSleep(.2);
+    llRequestPermissions(llGetOwner(), PERMISSION_ATTACH);
+
+end
+```
+
+This is a method handler that handles AttachmentMethod$reqPerm, and is limited to only calls by the owner. You can see a full list of global macros and functions in [ObstacleScript Globals](ObstacleScript%20Globals).
+
+```
+handleTimer( "chk" )
+    
+    reqAttach();
+    
+end
+```
+
+This is the callback of the "chk" interval. Note also that ObstacleScript naming convention means that in a handle<type>, the argument passed is a specific identifier you want to handle. Whereas on<type>, the argument passed is a new variable. Ex: `handleTimer("chk") llOwnerSay("CHK was triggered"); end` vs `onTimer( id ) llOwnerSay(id+" was triggered"); end`
+
+```
+#include "ObstacleScript/end.lsl"
+```
+
+This ends the script.
