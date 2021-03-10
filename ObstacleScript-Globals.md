@@ -11,7 +11,6 @@ These can be used anywhere in a project.
 |---|---|--|
 |PUB_CHAN|0xB00B|This is the channel ObstacleScript communicates on in default communication.|
 |OBSTACLE_CHAN|0xC34|This is the base channel for obstacle custom communication. Each obstacle usually has its own channel which is an offset from this in order to speed up communication.|
-| PLAYERS | list player_keys | Requires `#define USE_PLAYERS`, contains an auto updated list of player keys in the current game |
 | end | | Synonym for } |
 
 ### Event handler
@@ -38,7 +37,6 @@ These can be used inside the main event handler.
 | raiseEvent( int evt, spread data ) | Raises an event |
 | runMethod( key/int target, str script, int method, spread data ) | Runs a method on a Module. Target can be either a key if you want to run it on a different object, or a link number. You can use LINK_ALL etc. Script is the name of the Module to send to. Method is the method id (see the Module's header script, and data are the arguments to send. |
 | runOmniMethod( str script, int method, spread data ) | Same as above but sent as a regionsay. Use sparingly since it can lead to a lot of parsing. |
-| forPlayer( index, player ) | Quick way of iterating over players. Ex `forPlayer( index, player ) llOwnerSay("Player #"+(string)index+": "+llKey2Name(player)); end`. Note that index creates a new iterator, so you can't use the same name for your iterator in the same scope. If you want to iterate over the players multiple times in a row, use something like index_1, index_2... |
 
 
 ### Within event handler
@@ -70,11 +68,8 @@ These can be used inside the main event handler.
 
 These are definitions you can add to the top of your script to enable extra functionality. See [Module Dissection](Module-Dissection) for info on how to set these up.
 
-Custom handlers:
-
-|
-
-Default internal events. These are just wrappers around the default SL events. 
+### Default internal events
+These are just wrappers around the default SL events. 
 
 |Definition|Handler|
 |---|---|
@@ -94,6 +89,24 @@ Default internal events. These are just wrappers around the default SL events.
 | USE_TOUCH_END | onTouchEnd( total ) |
 
 
+### ObstacleScript custom events
+
+Custom handlers:
+
+#### USE_PLAYERS
+
+|Definition|Type|Description|
+|---|---|---|
+| list PLAYERS | global | Contains an auto updated list of player keys in the current game |
+| onPlayersUpdated() | event | Raised when the PLAYERS global has been changed |
+| forPlayer( index, player ) | Loop | Quick way of iterating over players. Ex `forPlayer( index, player ) llOwnerSay("Player #"+(string)index+": "+llKey2Name(player)); end`. Note that index creates a new iterator, so you can't use the same name for your iterator in the same scope. If you want to iterate over the players multiple times in a row, use something like index_1, index_2... |
+
+
+#### USE_TIMER
+
+Todo: Continue here
+
+#### 
 
 
 
