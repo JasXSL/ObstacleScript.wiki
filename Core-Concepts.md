@@ -112,7 +112,7 @@ The description can be read by the Asset after spawning and initializing. Usuall
 
 The spawn label allows you to group assets to rez. An empty spawn label "" is the default, and used for any objects that should spawn initially. Note that the obstacle courses only use "" as all obstacles should be spawned at once. But this could be used if you wanted to make a linear stage where things spawn as the players advance.
 
-To see a list of commands to interact with the DB, check the [main page](Main).
+To see a list of commands to interact with the DB, check the [main page](Home).
 
 
 # Assets
