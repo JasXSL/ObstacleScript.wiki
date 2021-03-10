@@ -7,7 +7,7 @@ Welcome to the ObstacleScript wiki!
 3. Making a level.
     * [Setting up a Level](Level%20Setup)
     * [Making an Obstacle Course](Obstacle%20Course%20Tutorial)
-
+4. [Creating a custom asset](Asset-Tutorial).
 
 
 
