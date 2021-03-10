@@ -29,7 +29,7 @@ Header files live in /headers and use the file extension `.lsh`. There's nothing
 
 Modules are files that contain the actual code. They should generally have one job, which should be defined in the header. Such as the Gui module should handle the user interface on your HUD, and the Interact module should handle the E to interact things for the HUD.
 
-For more info about what makes up an ObstacleScript module, see [Module Dissection](Module%20%Dissection)
+For more info about what makes up an ObstacleScript module, see [Module Dissection](Module%20Dissection)
 
 ### Local
 
