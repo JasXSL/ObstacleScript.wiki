@@ -142,16 +142,44 @@ These are events tied to the USE definitions above.
 |onPlayersUpdated | | USE_PLAYERS | Raised when the PLAYERS global has been updated with new players. |
 
 
-
-
-
-
-
-
-
-
-
-
-# Timer
-
 # Tools & Shortcuts
+
+The ObstacleScript comes with a bunch of built in macros and shortcuts:
+
+| Entry | Type | Example | Description |
+|---|---|---|---|
+| elseif | synonym | `if(a){}elseif(b){}` | Synonym for else if |
+| elif | synonym | `if(a){}elif(b){}` | Synonym for else if |
+| true | synonym | `if(true)` | Lowercase version of TRUE |
+| false | synonym | `if(false)`  | Lowercase version of FALSE |
+| rotateDoor( float)deg ) | macro | `rotateDoor(90)` | Rotates an object around the global Z axis |
+| int | synonym | `int nr = 69;` | Synonym for integer |
+| str | synonym | `str text = "Hi";` | Synonym for string |
+| bool | synonym | `bool val = TRUE;` | Synonym for integer |
+| int count( (list)input ) | synonym | `count([1,2,3]) -> 3` | Synonym for llGetListLength |
+| Infinity | synonym | `float inf = Infinity;` | Highest possible float value |
+| NaN | synonym | `float nan = NaN;` | Not sure why you'd want to use this, but NaN is actually a value in LSL |
+| ONE_VECTOR | synonym | `vector white = ONE_VECTOR;` | Synonym for <1,1,1> |
+| MAXINT | synonym | `integer max = MAXINT;` | Highest value 32 bit signed integer |
+| int floor( (float)input ) | synonym | `integer n = floor(0.8); -> 0` | Synonym for llFloor() |
+| list split( string input, var separator ) | synonym | `list spl = split("A$B$C", "$"); -> ["A","B","C"]` | Synonym for llParseStringKeepNulls(input, (list)(separator), []) |
+| string join( list input, var separator ) | synonym | `string data = join(["A","B","C"], ":"); -> "A:B:C"` | Synonym for llDumpList2String(input, (str)(separator)) |
+| int uuidChan( key id ) | macro | `integer chan = uuidChan(llGetOwner())` | Creates an integer from a UUID based on the first 8 bytes |
+| string mkarr( spread input ) | synonym | `string jsonArray = mkarr("A" + "B" + "C"); -> "[\"A\",\"B\",\"C\"]"` | Creates a JSON array string |
+| string trim( var input ) | synonym | `string data = trim(" ABC "); -> "ABC"` | Synonym for llStringTrim with auto typecast to string |
+| AND | synonym | `if( 1 AND 2 )` | Synonym for && |
+| OR | synonym | `if( 1 OR 2 )` | Synonym for || |
+| IS | synonym | `if( a IS 1 )` | Synonym for == |
+| stopAllObjectAnimations() | macro | `stopAllObjectAnimations()` | Stops all animesh animations in the object |
+| qd( spread message ) | macro | `qd( "The value of" + a + "is" + 3) -> [12.832 Controls.lsl @ 114] The value of :: 13 :: is :: 3` | Basically an ownersay that uses a spread as well as outputting the current seconds and milliseconds on the clock, what script said it, and what line. |
+| string randElem( spread input ) | macro | `string nr = randElem( 1 + 2 + 3 ) -> 3` | Picks a random element from a list or spread and returns it as a string. |
+|  |  | `` |  |
+|  |  | `` |  |
+|  |  | `` |  |
+|  |  | `` |  |
+|  |  | `` |  |
+|  |  | `` |  |
+|  |  | `` |  |
+|  |  | `` |  |
+
+
