@@ -173,8 +173,14 @@ The ObstacleScript comes with a bunch of built in macros and shortcuts:
 | stopAllObjectAnimations() | macro | `stopAllObjectAnimations()` | Stops all animesh animations in the object |
 | qd( spread message ) | macro | `qd( "The value of" + a + "is" + 3) -> [12.832 Controls.lsl @ 114] The value of :: 13 :: is :: 3` | Basically an ownersay that uses a spread as well as outputting the current seconds and milliseconds on the clock, what script said it, and what line. |
 | string randElem( spread input ) | macro | `string nr = randElem( 1 + 2 + 3 ) -> 3` | Picks a random element from a list or spread and returns it as a string. |
-|  |  | `` |  |
-|  |  | `` |  |
+| memLim( float multi ) | macro | `memLim( 1.5 )` | Sets the script memory limit to a multiplier of llGetUsedMemory() |
+| string l2s( list input ) | synonym | `string s = l2s(["a","b"], 0); -> "a"` | Synonym for llList2String |
+| integer l2i( list input ) | synonym | `integer s = l2i([0,1], 0); -> 0` | Synonym for llList2Integer |
+| key l2k( list input ) | synonym | `key s = l2k(["a...","b..."], 0); -> "a..."` | Synonym for llList2Key |
+| vector l2v( list input ) | synonym | `vector s = l2v([ZERO_VECTOR,ONE_VECTOR], 0); -> ZERO_VECTOR` | Synonym for llList2Vector |
+| rotation l2r( list input ) | synonym | `rotation s = l2r([ZERO_ROTATION, <0,0,1,0>], 0); -> ZERO_ROTATION` | Synonym for llList2Rotation |
+| float l2f( list input ) | synonym | `float s = l2f([0.0, 0.1], 0); -> 0.0` | Synonym for llList2Float |
+
 |  |  | `` |  |
 |  |  | `` |  |
 |  |  | `` |  |
