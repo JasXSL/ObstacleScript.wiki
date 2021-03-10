@@ -201,10 +201,9 @@ The ObstacleScript comes with a bunch of built in macros and shortcuts:
 | key prSpawner( key prim ) | macro | `key spawner = prSpawner(prim)` | Gets the UUID of the object or avatar that rezzed a prim |
 | int prPhantom( key prim ) | macro | `int isPhantom = prPhantom(prim)` | Gets whether a prim is phantom |
 | key mySpawner() | macro | `key spawner = mySpawner()` | Gets the UUID of the object or avatar that rezzed the prim the script is in |
-
-
-|  |  | `` |  |
-|  |  | `` |  |
+| float prAngX( key target, varName ) | macro | `prAngX(prim, angle) -> float angle = -0.3;` | Creates a new float named the same as you put in varName, and assigns the angle offset from the calling object's positive X to that float. For an instance, if the scripted object has a ZERO rotation and the object we compare to is on the object's left. The angle will be PI/2. |
+| float myAngX( key target, varName ) | macro | `myAngX(prim, angle) -> float angle = -0.3;` | Inverse of above, checking the object's angular offset compared to the target. |
+| string j( str json, spread index ) | macro | `string val = j("{\"a":[1,2,3]}", "a", 1) -> "2"` | Fetches a value from a JSON string |
 
 
 
