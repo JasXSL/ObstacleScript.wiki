@@ -180,12 +180,31 @@ The ObstacleScript comes with a bunch of built in macros and shortcuts:
 | vector l2v( list input ) | synonym | `vector s = l2v([ZERO_VECTOR,ONE_VECTOR], 0); -> ZERO_VECTOR` | Synonym for llList2Vector |
 | rotation l2r( list input ) | synonym | `rotation s = l2r([ZERO_ROTATION, <0,0,1,0>], 0); -> ZERO_ROTATION` | Synonym for llList2Rotation |
 | float l2f( list input ) | synonym | `float s = l2f([0.0, 0.1], 0); -> 0.0` | Synonym for llList2Float |
+| vector l2vs( list input ) | synonym | `vector s = l2v(["<0,0,1>","<1,0,0>"], 0); -> <0,0,1>` | Same as l2v except it explicitly typecasts. Ex l2v(["<1,1,1>"], 0) would output <0,0,0> because the element is a string, whereas l2vs would output <1,1,1> |
+| rotation l2rs( list input ) | synonym | `float s = l2rs(["<0,0,1,0>"], 0); -> <0,0,1,0>` | Same as above except for rotation |
+| bool isset(var value) | macro | `isset(JSON_INVALID)` -> false | Checks if a string is not "" or JSON_INVALID, since if(JSON_INVALID) evaluates to TRUE |
+| rotation norm2rot( vector normal, vector axis ) | macro | `norm2rot(<0,0,1>, <1,0,0>) -> <0.707107, 0.000000, 0.707107, 0.000000>` | Turns a normal into a rotation |
+| RC_DEFAULT | synonym | `llCastRay(a, b, RC_DEFAULT)` | Synonym for [RC_DEJECT_TYPES, (RC_REJECT_AGENTS|RC_REJECT_PHYSICAL)], used in a TON of raycasts |
+| vector int2vec( int input ) | macro | `int2vec(input)` | Decompresses an integer consisting of 8bitsX 8bitsY 7bitsZ into a vector |
+| vector vecFloor( vector input ) | macro | `vecFloor(<0.3, 1.8, 3.5>) -> <0,1,3>` | Same as llFloor except for vectors |
+| int vec2int( vector input ) | macro | `vec2int(<15, 38, 1000>)` | Lets you store values where X, Y are integers between 0 and 255, and Z is between 0 and 8191 as a single integer. Can be passed to the LSL rez functions to quickly position an object in the on_rez event |
+| vector reflect( dir, norm ) | macro | `reflect(<1,0,0>, normal)` | Can be used in raycasting to create reflections |
+| xLookAt( vector pos ) | macro | `xLookAt(prPos(llGetOwner()))` | Similar to llLookAt except it points X towards the target |
+| xLookAtLinked( vector pos ) | macro | `xLookAtLinked(prPos(llGetOwner()))` | Tries to point a sub-prim's X towards a location |
+| idOwnerCheck | macro | `listen( integer channel, string name, key id, string message){ idOwnerCheck }` | Synonym for if( llGetOwnerKey(id) != llGetOwner() )return; |
+| vector prPos( key prim ) | macro | `vector ownerPos = prPos(llGetOwner())` | Gets the position of a prim |
+| rotation prRot( key prim ) | macro | `rotation ownerRot = prRot(llGetOwner())` | Gets the rotation of a prim |
+| string prDesc( key prim ) | macro | `string desc = prDesc(prim)` | Gets the description of a prim |
+| int prLinkedToMe( key prim ) | macro | `int isLinked = prLinkedToMe(prim)` | Gets whether a prim is in the same linkset |
+| key prRoot( key prim ) | macro | `key rootPrim = prRoot(prim)` | Gets the root key of a prim |
+| int prAttachPoint( key prim ) | macro | `int attached = prAttachPoint(prim) > 0` | Gets the attach point of a prim |
+| key prSpawner( key prim ) | macro | `key spawner = prSpawner(prim)` | Gets the UUID of the object or avatar that rezzed a prim |
+| int prPhantom( key prim ) | macro | `int isPhantom = prPhantom(prim)` | Gets whether a prim is phantom |
+| key mySpawner() | macro | `key spawner = mySpawner()` | Gets the UUID of the object or avatar that rezzed the prim the script is in |
+
 
 |  |  | `` |  |
 |  |  | `` |  |
-|  |  | `` |  |
-|  |  | `` |  |
-|  |  | `` |  |
-|  |  | `` |  |
+
 
 
