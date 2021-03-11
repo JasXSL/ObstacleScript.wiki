@@ -41,4 +41,51 @@ Place the crusher walls where you want them and edit their description. The firs
 
 Next type `SAVE` into chat to store all the spawned Assets in the Game Controller database. Type `LIST` to see what the database looks like. See the [home](Home) page for a full list of chat commands.
 
+![](https://i.imgur.com/pjvlKG8.png)
+
+Next edit the `#Obstacles` script to look like this. The _CRUSHERS_ functions are defined in the [CrusherWall obstacles header](https://github.com/JasXSL/ObstacleScript/blob/master/headers/Obstacles/CrusherWall.lsh). You can write your own algorithm if you don't want to use mine. See said header file for information on how to send commands to the walls.
+
+### Water
+
+![](https://i.imgur.com/SPojf4n.png)
+
+Rez the water asset and stretch/position it to your liking. Then take a copy of it and drop it into the Game Controller.
+
+![](https://i.imgur.com/RUKBETz.png)
+
+Type `SAVE` to store it.
+
+
+### Wall tentacles
+
+![](https://i.imgur.com/hMKk2xM.png)
+
+Rez them out and save them, there isn't much configuration to be done here.
+
+![](https://i.imgur.com/IxlqIyd.png)
+
+I suggest you use the [Trap Obstacle Header File](https://github.com/JasXSL/ObstacleScript/blob/master/headers/Obstacles/Trap.lsh) to simplify use of traps. But you're free to write your own. Here I've added a rudimentary trap handler to #Game that auto seats players on the trap when the trap is triggered. Note that having the canTrapPlayer callback always return TRUE means that the player will be immediately trapped again after unsitting. We'll go into more detail about proper trap management in the tutorial on scripting.
+
+### Crusher tentacles
+
+![](https://i.imgur.com/FyMAAfY.png)
+
+The crusher tentacle description has 2 arguments. The first is a unique ID and the second is the texture. If you want to use the inflatable texture instead of the default one, put 1 as the second argument. Position and save it as per usual.
+
+![](https://i.imgur.com/fznvhsJ.png)
+
+I've added 2 lines to my #Obstacles script: `setInterval("TENT", 2);` in onStateEntry to set a repeating timer every 2 seconds. And `Trap$attackAll("*", [])` in the timer handler which tells all traps in the level that have the attack task defined in the [Trap Obstacle Header File](https://github.com/JasXSL/ObstacleScript/blob/master/headers/Obstacles/Trap.lsh) implemented to use their attack, whatever it may be. Normally you'd call these by ID. But since the crusher tentacle is the only trap in this stage that accepts that method, I just send out "*" to trigger all of them regardless of their ID. The seating is handled by the same trap handler we put into #Game for Wall tentacles.
+
+## Tumbling beams
+
+![](https://i.imgur.com/ULBvmgW.png)
+
+Rez, position, and save the tumbling beam. Technically the tumbling beam is just a ladder. But we'll capture the ladder event and do a quick time event in #Game.
+
+![](https://i.imgur.com/eHrxf30.png)
+
+Here we capture the onStairSeated event and check for the name of the object the player sat on. If it's "TumblingBeam", we'll start a quick time event with the callback "TUMBL" for whenever it ends. We also capture the onPlayerQteEnded event, and if the callback was "TUMBL" and unsuccessful, unseat the player.
+
+## Trap doors
+
 
