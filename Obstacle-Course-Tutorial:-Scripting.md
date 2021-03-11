@@ -418,10 +418,173 @@ Finally we setup the event handler. In it we call dialogHelperHandler() to allow
 
 # Obstacles
 
+The purpose of Obstacles is to handle any obstacles that don't need any settings from #Game to run. For an instance crusher walls that should run automatically.
+
 ### Code:
 
 ```
+#define USE_STATE_ENTRY
+#define USE_TIMER
+#include "ObstacleScript/index.lsl"
+#include "ObstacleScript/begin.lsl"
+
+onSpawnerGameLoad()
+    _CRUSHERS_setup(6, 2.25);
+end
+
+onStateEntry() 
+    
+    setInterval("TENT", 2);
+
+end
+
+onTimer( id )
+    
+    _CRUSHERS_onTimer(id);
+
+end
+
+onRezzerRezzed( obj )
+    
+    _CRUSHERS_onSpawn(obj);
+    
+end
+
+
+handleTimer("TENT")
+    
+    Trap$attackAll( "*", [] );
+
+end
+
+
+onStairSeated( hud, stair, seated )
+    
+    key player = llGetOwnerKey(hud);
+    if( llKey2Name(stair) == "TumblingBeam" ){
+        
+        if( seated )
+            Qte$start( hud, QteConst$QTE_GAUGE, "TUMBL" );
+        else
+            Qte$end( hud, TRUE );
+        
+    }
+
+end
+
+onPlayerQteEnded( hud, success, callback )
+    
+    if( callback == "TUMBL" && !success ){
+        
+        Rlv$unSit( hud, TRUE );
+        
+    }
+
+end
+
+#include "ObstacleScript/end.lsl"
 ```
+
+
+### Breakdown 
+
+```
+#define USE_STATE_ENTRY
+#define USE_TIMER
+#include "ObstacleScript/index.lsl"
+#include "ObstacleScript/begin.lsl"
+```
+
+Setup features we want to use, include the main header file (index.lsl) and start the event handler.
+
+```
+onSpawnerGameLoad()
+    _CRUSHERS_setup(6, 2.25);
+end
+```
+
+onSpawnerGameLoad is raised when you're rezzing the level. We'll use my algorithm for crusher walls defined in CrusherWall.lsh instead of writing a custom algorithm for them by calling `_CRUSHERS_setup(6, 2.25);` where 6 indicate the nr of walls, and 2.25 is the time between movements.
+
+```
+onStateEntry() 
+    
+    setInterval("TENT", 2);
+
+end
+```
+
+When the script loads, we'll setup a repeating timer every 2 sec called "TENT" and will be used to trigger the lashing tentacles.
+
+```
+onTimer( id )
+
+    _CRUSHERS_onTimer(id);
+
+end
+```
+
+Here we pass the timer handler for my crusher wall algorithm, allowing it to handle the wall timers automatically.
+
+```
+onRezzerRezzed( obj )
+    
+    _CRUSHERS_onSpawn(obj);
+    
+end
+```
+
+The crusher walls need to send message to them directly by ID, so when an object is rezzed, let the call this function to let the CrusherWall helper automatically check if it was a wall and whether to store it in the script or not.
+
+```
+handleTimer("TENT")
+    
+    Trap$attackAll( "*", [] );
+
+end
+```
+
+```
+onStairSeated( hud, stair, seated )
+    
+    key player = llGetOwnerKey(hud);
+    if( llKey2Name(stair) == "TumblingBeam" ){
+        
+        if( seated )
+            Qte$start( hud, QteConst$QTE_GAUGE, "TUMBL" );
+        else
+            Qte$end( hud, TRUE );
+        
+    }
+
+end
+```
+
+When a player sits on a stair (ladder, shimmy wall, tumbler beam etc), this event is raised. We check if the object name was TumblingBeam and in that case start a quick time event on their HUD. We'll specify that it should use the GAUGE type event, and callback "TUMBL" when the quicktime event finishes or fails. If the player is unseated, we clear the event.
+
+
+
+```
+onPlayerQteEnded( hud, success, callback )
+    
+    if( callback == "TUMBL" && !success ){
+        
+        Rlv$unSit( hud, TRUE );
+        
+    }
+
+end
+```
+
+When the quicktime event ends, and if the callback matches ours and was not successful, we unsit the player to let them fall off.
+
+```
+#include "ObstacleScript/end.lsl"
+```
+
+Ends the event handler and the script.
+
+
+
 
 
 
@@ -432,6 +595,7 @@ Finally we setup the event handler. In it we call dialogHelperHandler() to allow
 
 # Game
 
+The game script is where most of the game logic takes place. Todo...
 
 ### Code:
 
