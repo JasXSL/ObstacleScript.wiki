@@ -6,3 +6,40 @@ Let's go through the 3 user defined Level Controller scripts from the split obst
 
 The dialog manager controls the dialog popups when you click the Level Controller. But don't fret, there's [template code](https://github.com/JasXSL/ObstacleScript/blob/master/resources/DialogHelper.lsl) that you can use to significantly reduce the amount of code you need to write. You are, however, free to not use that if you want to make something **completely custom**.
 
+In these tutorials, I will first paste the full code from the level. And then break that down into sections, explaining how it works. If you haven't already seen the [module breakdown](Module-Dissection). Please check that out as well, as it will help you understand the main parts of an ObstacleScript module.
+
+### Code:
+
+``` 
+```
+
+
+
+
+
+
+
+
+
+
+# Obstacles
+
+### Code:
+
+```
+```
+
+
+
+
+
+
+
+
+# Game
+
+
+### Code:
+
+```
+```
