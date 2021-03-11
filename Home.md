@@ -6,7 +6,8 @@ Welcome to the ObstacleScript wiki!
 2. [Core Concepts](Core%20Concepts).
 3. Making a level.
     * [Setting up a Level](Level%20Setup)
-    * [Making an Obstacle Course](Obstacle%20Course%20Tutorial)
+    * [Obstacle Course Part 1: Building a Level](Obstacle-Course-Tutorial%3A-Building-a-level)
+    * [Obstacle Course Part 2: Scripting](Obstacle-Course-Tutorial%3A-Scripting)
 4. [Creating a custom asset](Asset-Tutorial).
 
 
