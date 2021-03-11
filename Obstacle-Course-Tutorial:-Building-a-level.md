@@ -76,7 +76,7 @@ The crusher tentacle description has 2 arguments. The first is a unique ID and t
 
 I've added 2 lines to my #Obstacles script: `setInterval("TENT", 2);` in onStateEntry to set a repeating timer every 2 seconds. And `Trap$attackAll("*", [])` in the timer handler which tells all traps in the level that have the attack task defined in the [Trap Obstacle Header File](https://github.com/JasXSL/ObstacleScript/blob/master/headers/Obstacles/Trap.lsh) implemented to use their attack, whatever it may be. Normally you'd call these by ID. But since the crusher tentacle is the only trap in this stage that accepts that method, I just send out "*" to trigger all of them regardless of their ID. The seating is handled by the same trap handler we put into #Game for Wall tentacles.
 
-## Tumbling beams
+### Tumbling beams
 
 ![](https://i.imgur.com/ULBvmgW.png)
 
@@ -86,6 +86,22 @@ Rez, position, and save the tumbling beam. Technically the tumbling beam is just
 
 Here we capture the onStairSeated event and check for the name of the object the player sat on. If it's "TumblingBeam", we'll start a quick time event with the callback "TUMBL" for whenever it ends. We also capture the onPlayerQteEnded event, and if the callback was "TUMBL" and unsuccessful, unseat the player.
 
-## Trap doors
+### Trap doors
 
+![](https://i.imgur.com/2IcyNbf.png)
 
+Rez it out and alter the description. See the [Trapdoor header file](https://github.com/JasXSL/ObstacleScript/blob/master/headers/Obstacles/Trapdoor.lsh) for how the description is structured. Save it as per usual.
+
+![](https://i.imgur.com/7eCHXz7.png)
+
+The level also uses a custom, shorter version of the trapdoor. All you have to do after editing an Asset is to take a copy and drop it into the Game Controller. Then save it as per usual.
+
+When a user steps on the trapdoor, the `onTrapdoorTrigger( trap, label, player )` event will be raised on all scripts in the Game Controller. Capture it and send `Trapdoor$trigger( label )` in order to actually activate the trapdoor. This is part of the philosophy that each stage is a mini game on its own, and your level decides how assets should behave.
+
+### Triggers
+
+![](https://i.imgur.com/OcrMrGd.png)
+
+Rez a trigger and position/resize it to your liking. Update the description. The first value is the size of the trigger, just copy the size of the box and put it there. The second is a unique ID for the trigger, which is passed to the `onTrigger( object, player, label )` level event. The final value is flags. See the [trigger header file](https://github.com/JasXSL/ObstacleScript/blob/master/headers/Trigger.lsh) for more info.
+
+Next, let's tie everything together in the [Scripting Tutorial](Obstacle-Course-Tutorial%3A-Scripting).
