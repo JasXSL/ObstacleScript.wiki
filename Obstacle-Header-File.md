@@ -132,14 +132,50 @@ Next we define event bindings if this Asset should raise events on the Game Cont
 * LevelCustomEvt$TRAP$hit - This is the event id for our Asset type. Defined as `LevelCustomEvt$<SCRIPT>$<event> <index>`. This way when we raise the event, the Game Controller can tell that the event was raised from a Trap, and the trap event was hit. You can define as many of these events as you want. Just make sure to use a unique index for each, and adding comments showing what data is passed alongside the event.
 
 
+```
+#define onTrapHit( trap, players ) \
+	if( isEventLevelCustom() AND argStr(1) == LevelCustomType$TRAP AND argInt(2) == LevelCustomEvt$TRAP$hit ){ \
+		key trap = argKey(0); \
+		list players = llDeleteSubList(METHOD_ARGS, 0, 2);
+...
+```
+
+Next we setup the event handlers that can be used in the Game Controller. We tie the first one to the LevelCustomEvt$TRAP$hit event. It's basically an if statement and some variable definitions. Let's look at it piece by piece:
+
+* `#define onTrapHit( trap, players )` Sets up our event handler macro. We map the data to trap and players, where trap is the UUID of the trap and players are the players hit by it.
+* `if( isEventLevelCustom() AND argStr(1) == LevelCustomType$TRAP AND argInt(2) == LevelCustomEvt$TRAP$hit ){` isLevelEventCustom() is used because when an obstacle raises an event on the Game Controller, it gets tunneled through the LevelEvt$custom event in the Level script. This event is raised with the arguments (key)sender, (str)customEventType, (int)evt, (var)arg1, (var)arg2... For instance raising the LevelCustomEvt$TRAP$hit will cause Level to raise LevelEvt$custom with the parameters `"cf2625ff-b1...", "oTrap", 1, "cf2625ff-b1..."`. That's why we first check isLevelEventCustom(). Then we check that the first argument is LevelCustomType$TRAP ("oTrap"), and the second argument is LevelCustomEvt$TRAP$hit.
+* If it is, we map up the trap and players variables. As specified above, the first argument in the LevelEvt$custom is the UUID of the object that tunneled the event (in this case the our anemone trap), so we map that to trap. The second and third arguments contain the trap type, and trap event. The remaining arguments are the parameters passed to the event (the players). So we map players to any arguments past the third one.
 
 ```
+#define _TRAPS_autoSeat(filterFunction){ \
+	\
+	players = llListRandomize(players, 1); \
+	integer i; \
+	for(; i < count(players); ++i ){ \
+		 \
+		key p = l2k(players, i); \
+		if( ~llListFindList(PLAYERS, [(str)p])  ){ \
+			 \
+			if( filterFunction(trap, p) ){ \
+			 \
+				Trap$seat(trap, "*", p); \
+				i = count(players); \
+				 \
+			}	\
+			\
+		} \
+	 \
+	} \
+}
 ```
 
-```
-```
+You can create some templates if you want to abstract some code away into useful macros. Since players might be invulnerable, we can create a quick macro called _TRAP_autoSeat which can automatically seat the first viable player in the onTrapHit event onto the trap.
 
 ```
+#endif
+
 ```
+
+Don't forget to end your header with an endif and a blank line!
 
 
