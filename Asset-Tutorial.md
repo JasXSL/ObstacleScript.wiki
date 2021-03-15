@@ -1,0 +1,3 @@
+Let's create a custom obstacle! Each obstacle type has its own header file located in [/headers/Obstacles](https://github.com/JasXSL/ObstacleScript/tree/master/headers/Obstacles). If your obstacle doesn't fall under any of those categories, you can create your own script. See [Obstacle Header File](Obstacle-Header-File) for more information about how it's defined.
+
+Let's assume we wanted to create a trap.
