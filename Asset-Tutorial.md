@@ -1,5 +1,7 @@
 Let's create a custom obstacle! Each obstacle type has its own header file located in [/headers/Obstacles](https://github.com/JasXSL/ObstacleScript/tree/master/headers/Obstacles). If your obstacle doesn't fall under any of those categories, you can create your own obstacle header. See [Obstacle Header File](Obstacle-Header-File) for more information about how it's defined.
 
+![](https://i.imgur.com/7kEa81g.png)
+
 Let's assume we wanted to port over the anemone from GoThongs. There's already definitions for traps in the [Trap.lsh](https://github.com/JasXSL/ObstacleScript/blob/master/headers/Obstacles/Trap.lsh) obstacle header that we can use.
 
 We see that the trap has its own channel TrapConst$CHAN to listen to. It has 3 tasks that can be used: seat, attack, unSeat. In our case we'll make a simple "you walk into it, it traps you" trap. So we'll handle the seat and unSeat tasks. You can pick any tasks you want to handle in your obstacle, but the more tasks you handle the more flexible it becomes for developers.
@@ -392,3 +394,11 @@ Unsit the player once the end timer has been reached.
 ```
 
 End the script.
+
+
+# Testing
+
+![](https://i.imgur.com/pCR8ooK.png)
+
+In order to test it, I've setup a small level with a very simple #Game script for the Game Controller. Now when I walk into the trap it seats me for 5 sec and then unseats me and starts a 5 second cooldown.
+
