@@ -595,7 +595,7 @@ Ends the event handler and the script.
 
 # Game
 
-The game script is where most of the game logic takes place. Todo...
+The game script is where most of the game logic takes place. And will generally be the longest script as it contains the scores and logic of the actual gameplay. We can use the GameHelper.lsl macros to abstract some of it away.
 
 ### Code:
 
@@ -1257,3 +1257,424 @@ end
 
 #include "ObstacleScript/end.lsl"
 ```
+
+### Breakdown
+
+```
+#define USE_STATE_ENTRY
+#define USE_PLAYERS
+#define USE_TIMER
+#include "ObstacleScript/index.lsl"
+```
+
+Select what functionality to use, and include the header files.
+
+```
+#define CUSTOM_TEXTURE "37c0bfa7-d9dc-a94d-2892-ac08ca6bd730"
+#define CUSTOM_TEXTURE_X 4
+#define CUSTOM_TEXTURE_Y 2
+
+// The root prim is not exactly centered
+#define X_OFFSET 2.6
+
+// Position relative to root of the balloon platform
+#define PLATFORM_A <-8.21873, -2.88553, 12.56812>
+#define PLATFORM_B <8.21873+X_OFFSET, -2.88553, 12.56812>
+
+// Start positions relative to root
+#define START_A <-15.21873, 13.47408, 7.89429>
+#define START_B <15.21873+X_OFFSET, 13.47408, 7.89429>
+#define STARTROT llEuler2Rot(<0,0,-PI_BY_TWO>)
+integer CLOCKSTATE;     // When all players on one team have finished, start the clock
+```
+
+We setup some constants for a custom texture to set on the HUD as tooltips. This texture includes the timers and penalties. We default to the left side of the arena and define X_OFFSET for the right side since this is a mirrored arena. If you're not making a mirror, you probably won't need to bother with that. 
+
+PLATFORM_A/PLATFORM_B are positions of the two sky platforms. START_A, START_B, STARTROT are the starting positions for the players on each team.
+
+CLOCKSTATE is a global that tracks the 2 min ending timer once a team has reached the final platform.
+
+```
+// The game data is stored in a list. Index 0 is ALWAYS the uuid of the player.
+// We can define the other data we need to store about each player here, starting from 1
+#define PD_CHECKPOINT 1     // Vector checkpoint position
+#define PD_INVUL_UNTIL 2    // We'll put an llGetTime timestamp here for invul
+#define PD_SCORE 3          // How long it took them to finish, in seconds
+#define PD_AROUSAL 4        // int Arousal value
+#define PD_OBSTACLE 5       // key UUID of the obstacle player is sitting on
+#define PD_TEAM 6
+#define PD_PENALTY 7        // Penalty seconds added when you reach the end
+#define PD_ARMOR 8          // 2= dressed, 1 = underwear, 0 = bits
+#define PD_CHECKPOINT_ROT 9 // Checkpoint rotation
+
+// Put default values for above here
+#define PD_DEFAULTS [ZERO_VECTOR, 0, 0, 0, "", 0, 0, 2, ZERO_ROTATION]
+// Set this to the max value of our data fields +1. So if the max field index was 5, we set 6
+#define PD_STRIDE 10
+
+// Include the gamehelper here so it can use the values above
+#include "ObstacleScript/resources/GameHelper.lsl"
+```
+
+GameHelper includes a list called PLAYER_DATA which tracks various things about each player. Such as their current checkpoint, invulnerability, arousal, etc. We get to defined this ourselves by setting up what the values should be, what the default values should look like, and how many elements we need to store.
+
+The first part defines what the different indexes of this list should be, starting from 1 because 0 is ALWAYS the UUID of the player.
+
+PD_DEFAULTS is a list that should contain the default value of each setting except the UUID. In this case the checkpoint value is set to ZERO_VECTOR, armor is set to 2 (fully dressed), default rotation is set to ZERO_ROTATION etc.
+
+PD_STRIDE needs to be set to the total number of properties for each player. Basically take the last value (PD_CHECKPOINT_ROT) plus 1. So in this case since we defined 9 values, we set 10.
+
+Finally we include the GameHelper so it can read the values we defined.
+
+```
+// Make some helper macros
+#define INVUL_DURATION 5
+#define isPlayerInvul( uuid ) \
+    (getPlayerDataInt(uuid, PD_INVUL_UNTIL) > llGetTime())
+#define setPlayerInvul( uuid, duration ) \
+    setPlayerData(uuid, PD_INVUL_UNTIL, llGetTime()+duration)
+
+#define getPlayerPenalty( uuid ) \
+    getPlayerDataFloat(uuid, PD_PENALTY)
+#define addPlayerPenalty( uuid, seconds ) \
+    setPlayerData(uuid, PD_PENALTY, getPlayerPenalty(uuid)+seconds)
+
+#define getPlayerArmor( uuid ) \
+    getPlayerDataInt(uuid, PD_ARMOR)
+#define setPlayerArmor( uuid, amount ) \
+    setPlayerData(uuid, PD_ARMOR, amount)
+
+#define setPlayerObstacle( uuid, obstacle ) \
+    setPlayerData(uuid, PD_OBSTACLE, obstacle)
+#define getPlayerObstacle( uuid ) \
+    getPlayerDataKey(uuid, PD_OBSTACLE)
+    
+#define setPlayerScore( uuid, score ) \
+    setPlayerData(uuid, PD_SCORE, (float)score)
+#define getPlayerScore( uuid ) \
+    getPlayerDataFloat(uuid, PD_SCORE)
+```
+
+This is optional, but making some macros for the GameHelper setPlayerData and getPlayerData functions for each index of the PLAYER_DATA list can make your code more readable. The \\ is just a way to split a definition into multiple lines. 
+
+`setPlayerData( key uuid, int index, var value)` stores some information about a player.
+
+`getPlayerData<type>( key uuid, int index )` retrieves it.
+ 
+
+```
+// Scoreboards
+integer SCOREBOARDS;    // 8 bit array
+updateScore(){
+    
+    list scores = [0,0];
+    integer i;
+    for(; i < count(PLAYER_DATA); i += PD_STRIDE ){
+        
+        integer team = l2i(PLAYER_DATA, i+PD_TEAM);
+        scores = llListReplaceList(
+            scores, 
+            (list)(l2i(scores, team)+l2i(PLAYER_DATA, i+PD_PENALTY)), 
+            team, 
+            team
+        );
+        
+    }
+    
+    string texture = "d72fed9b-e077-6ea1-fd98-9b28d879fd21";
+    for(i = 0; i < 2; ++i ){
+        
+        integer prim = ((SCOREBOARDS >> (i*8))&0xFF);
+        
+        string score = (string)l2i(scores, i);
+        integer f;
+        
+        for( f = llStringLength(score); f < 6; ++f )
+            score = "0"+score;
+        
+        list data;
+        for( f = 0; f < 6; ++f ){
+            
+            integer n = (integer)llGetSubString(score, f, f);
+            data += (list)PRIM_TEXTURE + (2+f) + texture + 
+                <0.0625, 1, 0> + 
+                <-0.46875+n*0.0625, 0, 0> + 
+                0
+            ;
+            
+        }
+        llSetLinkPrimitiveParamsFast(prim, data);
+        
+    }
+    
+}
+```
+
+This was a special for this level in particular in that it has scoreboards that shows team penalties. SCOREBOARDS stores the two prims using bitwise operations. updateScore() just draws the score on the scoreboards. If you don't need scoreboards in your level you can disregard this.
+
+```
+#define MAX_AROUSAL 3
+setPlayerArousal( key id, int amount ){
+    
+    if( amount > MAX_AROUSAL )
+        return;
+    
+    // Update the arousal bar
+    Gui$setBarPerc( id, "AROUSAL", (float)amount/MAX_AROUSAL );
+    setPlayerData(id, PD_AROUSAL, amount);
+    
+    if( amount == MAX_AROUSAL ){
+        
+        float score = getPlayerScore(id);
+        if( score > 0 )
+            setPlayerScore(id, score+30);   // Add to the total score if they're on the platform
+
+        addPlayerPenalty(id, 30);       // Always add to penalty. It's used both for the meter and added to score when they finish their run.
+        updateScore();
+        
+        // Player reached max arousal
+        AnimHandler$anim(id, "got_pain_highpri", TRUE, 5, 0);
+        Rlv$setFlags(id, RlvFlags$IMMOBILE, TRUE);
+        
+        // Set a timer to reset their position
+        setTimeout("UF:"+(str)id, 5);
+        
+        integer armor = getPlayerArmor(id);
+        if( armor > 0 ){
+            
+            int a = armor;
+            --armor;
+            setPlayerArmor(id, armor);
+            Rlv$setClothes( id, a, a, a, a, a );
+            
+        }
+        
+    }
+    
+}
+#define getPlayerArousal( uuid ) \
+    getPlayerDataInt(uuid, PD_AROUSAL)
+```
+
+In our level we want to use an arousal bar. We define a `MAX_AROUSAL` constant, and a function for setting max arousal. When MAX_AROUSAL is reached on a player, we add a penalty to them, decrease their armor level, make them immobile, start an animation on them, and set a timeout to bring them back to their last checkpoint.
+
+```
+#define setPlayerCheckpoint( uuid, pos, rot ) \
+    setPlayerData(uuid, PD_CHECKPOINT, pos); \
+    setPlayerData(uuid, PD_CHECKPOINT_ROT, rot)    
+#define getPlayerCheckpoint( uuid ) \
+    getPlayerDataVec( uuid, PD_CHECKPOINT )
+#define getPlayerCheckpointRot( uuid ) \
+    getPlayerDataRot( uuid, PD_CHECKPOINT_ROT )
+    
+#define setPlayerTeam( uuid, team ) \
+    setPlayerData(uuid, PD_TEAM, team)
+#define getPlayerTeam( uuid ) \
+    getPlayerDataInt(uuid, PD_TEAM)
+```
+
+More macros for dealing with checkpoints and teams.
+
+```
+// Callback to check player trap viability
+integer canTrapPlayer( key trap, key player ){
+    return !isPlayerInvul(player);
+}
+
+// Checks if every player has a score assigned to them
+// returns 2 if all players are done, returns 1 if all players on one team are done
+integer isGameCompleted(){
+    
+    integer teamsCompleted = 3;
+    
+    forPlayer( index, player )
+        
+        if( getPlayerScore(player) <= 0 ){
+            
+            integer team = getPlayerTeam(player);
+            teamsCompleted = teamsCompleted &~ (1<<team);
+            if( !teamsCompleted )
+                return FALSE;
+            
+        }
+        
+    end
+    
+    if( teamsCompleted == 3 )
+        return 2;
+    return 1;
+    
+}
+```
+
+We define some helper functions to see if we a player can be trapped, and to check how many teams have reached the finish line.
+
+```
+// Events
+onGameStart(){
+    
+    updateScore();
+    // Called when the game starts loading the meshes. 
+    integer teams = l2i(GCONF, 0);  // GCONF is set by DialogHelper on game start
+                                    // See #Dialog for GCONF definitions
+
+    CLOCKSTATE = 0;
+
+    // We can initiate the players here, by configuring them, setting up bars etc
+    forPlayer( index, player )
+        
+        setPlayerTeam( player, (teams & (1 << index))>0 );
+        
+        Rlv$setMaxSprint( player, 3 );
+        
+        integer armor = 3;
+        Rlv$setClothes( player, armor, armor, armor, armor, armor );
+        
+        // Create arousal bar
+        Gui$createBar( player, "AROUSAL", "<1,0,1>", "<1,.75,1>" );
+        Gui$setBarPerc( player, "AROUSAL", 0 );
+        // Preload custom instruction
+        Gui$preloadInstruction( player, CUSTOM_TEXTURE, 1 );
+        
+    end
+    
+    
+}
+```
+
+Next are some functions that are triggered automatically by GameHelper. First off is onGameStart which is triggered when the game starts. If the game isn't loaded, it's triggered when the game starts loading, and not when it's finished loading. Use this to prepare the players by setting up bars on the HUD, RLV rules, restoring clothes and setting up tooltips etc.
+
+```
+list onGameEnd(){
+    
+    unsetTimer("CLOCK");
+    
+    // Scores are sent to #Dialog, let's calculate an average for both teams
+    list scores = [0,0];
+    list numPlayers = [0,0];
+    forPlayer( index, player )
+        
+        integer team = getPlayerTeam(player);
+        float score = getPlayerScore(player);
+        if( team == 0 || team == 1 ){
+            
+            scores = llListReplaceList(
+                scores, 
+                (list)(l2f(scores,team)+score),
+                team, 
+                team
+            );
+            numPlayers = llListReplaceList(
+                numPlayers,
+                (list)(l2i(numPlayers, team)+1),
+                team,
+                team
+            );
+            
+        }
+        
+    end
+    
+    integer i;
+    for( ; i < count(scores); ++i ){
+        
+        if( l2i(numPlayers, i) ){
+            scores = llListReplaceList(
+                scores, 
+                (list)(l2f(scores, i)/l2i(numPlayers, i)),
+                i, i
+            );
+        }
+        
+    }
+    
+    integer winner = l2f(scores, 1) > 0 && l2f(scores, 0) > l2f(scores, 1);
+    string winnerText = "TEAM "+(str)winner+" wins!\n";
+    winnerText += "Average Scores:\n";
+    winnerText += "Team 0: "+l2s(scores, 0)+" sec\n";
+    winnerText += "Team 1: "+l2s(scores, 1)+" sec\n";
+    
+    forPlayer( _idx, player )
+        
+        llRegionSayTo(player, 0, winnerText);
+        Gui$removeBars( player, "AROUSAL" + "CD" );
+        LevelRepo$detach( player, "HUD:Water Balloon Att" );
+        Gui$clearInstruction( player, 0 );
+        Gui$clearInstruction( player, 1 );
+
+    end
+    
+    return scores;
+    
+}
+```
+
+onGameEnd is triggered when the game ends. It should return a list of scores that are automatically passed to #Dialog. In this function we clean up attachments, bars, unset timers and RLV restrictions from players. We can also output text of the winners to each player in chat.
+
+```
+onRoundStart(){
+    
+    // We only have one round in this level
+    // So in this case, it's only raised when the level has loaded
+    forPlayer( index, player )
+        
+        integer team = getPlayerTeam(player);
+        
+        vector startPos = START_A;
+        if( team )
+            startPos = START_B;
+        startPos += llGetRootPosition();
+
+        // Set the sprint instruction on screen
+        Gui$setDefaultInstruction( player, Gui$INSTRUCTION_SPRINT, 0, 6 );
+        Gui$setInstruction( player, 1, CUSTOM_TEXTURE, 1, CUSTOM_TEXTURE_X, CUSTOM_TEXTURE_Y, 6);
+        
+        
+        // Warp player to the start
+        setPlayerCheckpoint(player, startPos, STARTROT);
+        warpPlayerToSurface( player, startPos, STARTROT, FALSE );
+        
+    end
+    
+}
+onCountdownFinished(){
+    // Unsit is handle automatically    
+}
+```
+
+onRoundStart is triggered when a new round starts (when the countdown is first presented), including the first round of the game. Set player positions and instructions.
+
+onCountdownFinished is triggered when the countdown is finished. There's not much that needs to be done as the GameHelper will automatically unsit all players when the round starts.
+
+```
+
+```
+
+```
+```
+
+```
+```
+
+```
+```
+
+```
+```
+
+```
+```
+
+```
+```
+
+```
+```
+
+```
+```
+
+```
+```
+
+
