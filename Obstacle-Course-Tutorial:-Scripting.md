@@ -1921,23 +1921,121 @@ Here we handle the triggers (checkpoints). When a player reaches the finish, we 
 If the checkpoint wasn't the end one, we just update their checkpoint position.
 
 ```
+handleTimer( "END_GAME" )
+    
+    endGame();
+
+end
+
+handleTimer( "_WATER" )
+
+    
+    vector gpos = llGetRootPosition();
+    if( GSETTINGS & GS_ROUND_STARTED ){
+        forPlayer( index, player )
+        
+            float Z = 5;
+            if( getPlayerScore(player) > 0 )
+                Z = 11; // Knocked off the platform
+                
+            vector pos = prPos(player);
+            
+            if( pos.z < gpos.z+Z && !isPlayerInvul(player) ){
+                
+                warpPlayerToSurface( 
+                    player, 
+                    getPlayerCheckpoint(player), 
+                    getPlayerCheckpointRot(player), 
+                    TRUE 
+                );
+                
+            }
+        end
+    }
+end
+
+handleTimer( "CLOCK" )
+    
+    ++CLOCKSTATE;
+    updateClock();
+    
+    float t;
+    if( CLOCKSTATE == 2 )
+        t = 50;
+    else if( CLOCKSTATE == 3 )
+        t = 10;
+    else{
+        
+        // Add penalties and end game
+        forPlayer( index, player )
+            
+            int score = (int)getPlayerScore(player);
+            if( score == 0 )
+                addPlayerPenalty(player, 60);
+                
+            assignScore(player);            
+        end
+        
+        updateScore();
+        endGame();        
+        return;
+        
+    }
+        
+    setTimeout("CLOCK", t);
+
+end
 ```
+
+These are 3 specific timer handlers.
+
+* "END_GAME" just ends the game.
+* "_WATER" is used to check if a player has fallen into the water or off their platform. And returns them to their last checkpoint.
+* "CLOCK" is used for the "2 minutes remaining" clock
 
 
 ```
+onTimer( id )
+    
+    // Max arousal faded
+    if( llGetSubString(id, 0, 2) == "UF:" ){
+        
+        key player = llGetSubString(id, 3, -1);
+        
+        Rlv$unsetFlags(player, RlvFlags$IMMOBILE, TRUE);
+        Rlv$unSit( player, TRUE );
+        warpPlayerToSurface( 
+            player, 
+            getPlayerCheckpoint(player), 
+            getPlayerCheckpointRot(player), 
+            TRUE
+        );
+        
+        setPlayerInvul(player, 5);
+        
+        setTimeout("AR:"+(str)player, 2);
+        
+    }
+    else if( llGetSubString(id, 0, 2) == "AR:" ){
+        
+        key player = llGetSubString(id, 3, -1);
+        setPlayerArousal(player, 0);
+        Gui$setBarPerc( player, "AROUSAL", 0 );
+        
+    }
+
+
+end
 ```
+
+This is a generic timer event that handles all timers and puts their id into the string variable `id`.
+
+* UF: is triggered a few sec after a player has reached max arousal, and is used to teleport them back to a checkpoint.
+* AR: is triggered a few sec after above and resets their arousal bar.
 
 
 ```
+#include "ObstacleScript/end.lsl"
 ```
 
-```
-```
-
-```
-```
-
-```
-```
-
-
+Ends the script.
