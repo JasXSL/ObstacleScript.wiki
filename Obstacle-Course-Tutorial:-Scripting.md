@@ -1647,23 +1647,286 @@ onRoundStart is triggered when a new round starts (when the countdown is first p
 onCountdownFinished is triggered when the countdown is finished. There's not much that needs to be done as the GameHelper will automatically unsit all players when the round starts.
 
 ```
+updateClock(){
+    
+    if( !CLOCKSTATE || CLOCKSTATE > 3)
+        return;
+    
+    integer inst = 2;
+    if( CLOCKSTATE == 2 )
+        inst = 3;
+    else if( CLOCKSTATE == 3 )
+        inst = 4;
+    
+    forPlayer( index, player )
+        Gui$setInstruction( 
+            player, 
+            inst, 
+            CUSTOM_TEXTURE, 
+            2, 
+            CUSTOM_TEXTURE_X, CUSTOM_TEXTURE_Y, 
+            6
+        );
+    end
+}
+
+assignScore( key player ){
+    
+    // Here we use the automatic value ROUND_START_TIME to calculate how long it took
+    float score = getPlayerScore(player);
+    if( score > 0 )
+        return;
+    
+    setPlayerScore( player, llGetTime()-ROUND_START_TIME+getPlayerPenalty(player) );
+    
+}
+```
+
+More helper functions. updateClock() is handled to send the "x minutes left" tooltips to players. assignScore combines the obstacle course run time of a player with any penalties they had when they reached the end of the course.
 
 ```
+// ObstacleScript events start
+#include "ObstacleScript/begin.lsl"
+```
+
+Finally we reach the obstacleScript event handler.
+
+```
+// Sets up automation of the game handler
+gameHelperEventHandler();
+//gameHelperAutoWater(5); // Can be used to automate falling in the water
+//gameHelperHandleBalloonHit( 4, isPlayerInvul ) // Can be used to automat balloon hits
+```
+
+gameHelperEventHandler() is important as it handles a bunch of events automatically for you through the GameHelper.
+
+gameHelperAutoWater() lets you automatically handle players falling into the water. It can't be used on this level though as it needs to track players falling off the balloon platforms as well.
+
+gameHelperHandleBallonHit() can be used to handle pushing players hit by balloons. This level uses a custom handler though since it needs different logic based on if the player is on a platform or is running the obstacle course.
+
+```
+onStateEntry()
+
+    gameHelperStateEntry();
+    setInterval("_WATER", 3);
+    
+    links_each(nr, name,
+        
+        if( llGetSubString(name, 0, 9) == "ScoreBoard" ){
+            
+            integer n = (integer)llGetSubString(name, -1, -1);
+            SCOREBOARDS = SCOREBOARDS | nr << (n*8);
+            
+        }
+        
+    )
+    
+    updateScore();
+ 
+end
+```
+
+gameHelperStateEntry(); is required to initialize the gameHelper
+
+setInterval("_WATER", 3) sets up a timer we'll use for checking when a player has fallen into the water
+
+the links_each loop checks for the scoreboard prims and saves them to SCOREBOARDS
+
+updateScore(); updates the numbers on the scoreboards back to 0
+
+```
+onTrapHit( trap, players )
+        
+    // Pass a callback function
+    _TRAPS_autoSeat( canTrapPlayer );
+
+end
+
+// Handle unsitting from a trap
+onTrapUnseated( trap, players )
+
+    integer i;
+    for(; i < count(players); ++i ){
+        
+        key player = l2k(players, i);
+        setPlayerInvul(player, INVUL_DURATION);
+        setPlayerArousal(player, getPlayerArousal(player)+1);
+        
+    }
+    
+end
+```
+
+Here we handle the traps. `_TRAPS_autoSeat( function filter )` is defined in headers/Obstacles/Trap.lsh (the TrapHelper) and it automatically sits the player on the trap if they're viable. Filter should be a function that returns true or false whether a player is allowed to be trapped. Usually an invulnerability check. In our case we use the canTrapPlayer function we defined earlier. When a player unsits from a trap we add an invulnerability so they don't get immediately re-trapped and add 1 arousal.
+
+```
+onShimmyWallHit( object, start, players )
+    
+    if( !start )
+        return;
+        
+    integer i;
+    for(; i < count(players); ++i )
+        setPlayerArousal(l2k(players, i), getPlayerArousal(l2k(players, i))+1);
+ 
+end
+```
+
+Handles the shimmy wall and adds arousal when a player gets hit by a water beam.
+
+```
+onProjectileHit( projectile, obj )
+    
+    if( llGetAgentSize(obj) != ZERO_VECTOR ){
+        
+        if( llGetAgentInfo(obj) & AGENT_SITTING || isPlayerInvul(obj) )
+            return;
+        
+        
+        float score = getPlayerScore(obj);
+        
+        vector owner = prPos(llGetOwnerKey(projectile));
+        vector spos = prPos(obj);
+        vector offs = spos-owner;
+        offs.z = 0;
+        float time = 0.5;
+        
+        float push = 2;
+        if( score > 0 )
+            push = 4;
+            
+        spos += llVecNorm(offs)*push;
+        
+        Rlv$damageSprint( obj, 1 );
+        Rlv$target(
+            obj,
+            spos, 
+            .1, 
+            time
+        );
+        
+        // Add a time penalty for getting hit on the platform
+        if( score > 0 ){
+            
+            setPlayerArousal(obj, getPlayerArousal(obj)+1);
+            setPlayerInvul(obj, 5); // Prevents being sent to checkpoint
+            setPlayerScore(obj, score+10);
+            addPlayerPenalty(obj, 10);
+            updateScore();
+            
+        }
+         
+    }
+     
+end
+```
+
+Handles the water balloons. Pushes a player and if they're on the platform we push them a larger distance and add a penalty. Also damages sprint.
+ 
+```
+// When player uses a climbable object
+onStairSeated( hud, stair, seated )
+
+    key player = llGetOwnerKey(hud);
+    
+    // Store the key of the object they sat on
+    if( !seated )
+        stair = "";
+    setPlayerObstacle( hud, stair );
+    
+    if( llKey2Name(stair) == "Shimmy Wall" )
+        Rlv$exitMouselook(player);
+        
+
+end
+```
+
+When a player uses a ladder type obstacle, this event is raised. We simply store the obstacle in their player data. If the obstacle was a shimmy wall we also force the player out of mouselook.
+
+```
+onTrigger( object, player, label )
+    
+    integer team = getPlayerTeam(player);
+    
+    if( 
+        (label == "FINISH" && team == 0) ||
+        (label == "BFINISH" && team == 1)
+    ){
+
+        assignScore(player);
+        
+        if( GSETTINGS & GS_ROUND_STARTED ){
+            
+            integer completion = isGameCompleted();
+            
+            if( completion == 2 ){
+                
+                GSETTINGS = GSETTINGS&~GS_ROUND_STARTED;
+                setTimeout("END_GAME", 3);
+                
+            }
+            else if( completion == 1 && !CLOCKSTATE ){
+                
+                ++CLOCKSTATE;
+                setTimeout("CLOCK", 60);
+                updateClock();
+                
+            }
+        
+        }
+            
+        // Set checkpoint and teleport the player
+        vector checkpoint = PLATFORM_A;
+        rotation rot;
+        if( team ){
+            checkpoint = PLATFORM_B;
+            rot = llEuler2Rot(<0,0,PI>);
+        }
+        checkpoint += llGetRootPosition();
+        
+        setPlayerInvul(player, 5);
+        setPlayerCheckpoint(player, checkpoint, rot);
+        warpPlayerToSurface( player, checkpoint, rot, TRUE );
+        
+        // Attach the balloon and create a balloon bar
+        Gui$createBar( player, "CD", "<.5,1,1>", "<.75,1,1>" );
+        Gui$tweenBar( player, "CD", 0, 0, 0 );  // Make it a smooth tween bar
+        
+        LevelRepo$attach( player, "HUD:Water Balloon Att" );
+        Gui$setDefaultInstruction( player, Gui$INSTRUCTION_LCLICK_THROW, 0, 6 );
+        Gui$setInstruction( player, 0, CUSTOM_TEXTURE, 1, CUSTOM_TEXTURE_X, CUSTOM_TEXTURE_Y, 6);
+        
+        setTimeout("IN:"+(str)player, 6);
+        
+    }
+    // Makes sure you can only use a checkpoint for your team
+    else if(
+        (llGetSubString(label, 2, 2) != "B" && team == 0) ||
+        (llGetSubString(label, 2, 2) == "B" && team == 1)
+    ){
+        
+        // Don't change for players on a platform
+        if( getPlayerScore(player) > 0 )
+            return;
+        setPlayerCheckpoint( player, prPos(object), prRot(player) );
+        
+        
+    }    
+
+end
+```
+
+Here we handle the triggers (checkpoints). When a player reaches the finish, we merge their penalties with their end time, set their checkpoint to the platform and warp them there. Then we create the balloon throwing bar and attach a balloon to them. We also check if all players have reached the end. If all players of one team has reached the end, we set the 2 min timer. If everyone has reached the end, we set a 3 sec timer to finish the game.
+
+If the checkpoint wasn't the end one, we just update their checkpoint position.
 
 ```
 ```
 
-```
-```
 
 ```
 ```
 
-```
-```
-
-```
-```
 
 ```
 ```
