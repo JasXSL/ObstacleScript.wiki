@@ -600,4 +600,660 @@ The game script is where most of the game logic takes place. Todo...
 ### Code:
 
 ```
+#define USE_STATE_ENTRY
+#define USE_PLAYERS
+#define USE_TIMER
+#include "ObstacleScript/index.lsl"
+
+#define CUSTOM_TEXTURE "37c0bfa7-d9dc-a94d-2892-ac08ca6bd730"
+#define CUSTOM_TEXTURE_X 4
+#define CUSTOM_TEXTURE_Y 2
+
+// The root prim is not exactly centered
+#define X_OFFSET 2.6
+
+// Position relative to root of the balloon platform
+#define PLATFORM_A <-8.21873, -2.88553, 12.56812>
+#define PLATFORM_B <8.21873+X_OFFSET, -2.88553, 12.56812>
+
+// Start positions relative to root
+#define START_A <-15.21873, 13.47408, 7.89429>
+#define START_B <15.21873+X_OFFSET, 13.47408, 7.89429>
+#define STARTROT llEuler2Rot(<0,0,-PI_BY_TWO>)
+
+integer CLOCKSTATE;     // When all players on one team have finished, start the clock
+
+// The game data is stored in a list. Index 0 is ALWAYS the uuid of the player.
+// We can define the other data we need to store about each player here, starting from 1
+#define PD_CHECKPOINT 1     // Vector checkpoint position
+#define PD_INVUL_UNTIL 2    // We'll put an llGetTime timestamp here for invul
+#define PD_SCORE 3          // How long it took them to finish, in seconds
+#define PD_AROUSAL 4        // int Arousal value
+#define PD_OBSTACLE 5       // key UUID of the obstacle player is sitting on
+#define PD_TEAM 6
+#define PD_PENALTY 7        // Penalty seconds added when you reach the end
+#define PD_ARMOR 8          // 2= dressed, 1 = underwear, 0 = bits
+#define PD_CHECKPOINT_ROT 9 // Checkpoint rotation
+
+// Put default values for above here
+#define PD_DEFAULTS [ZERO_VECTOR, 0, 0, 0, "", 0, 0, 2, ZERO_ROTATION]
+// Set this to the max value of our data fields +1. So if the max field index was 5, we set 6
+#define PD_STRIDE 10
+
+// Include the gamehelper here so it can use the values above
+#include "ObstacleScript/resources/GameHelper.lsl"
+
+// Make some helper macros
+#define INVUL_DURATION 5
+#define isPlayerInvul( uuid ) \
+    (getPlayerDataInt(uuid, PD_INVUL_UNTIL) > llGetTime())
+#define setPlayerInvul( uuid, duration ) \
+    setPlayerData(uuid, PD_INVUL_UNTIL, llGetTime()+duration)
+
+#define getPlayerPenalty( uuid ) \
+    getPlayerDataFloat(uuid, PD_PENALTY)
+#define addPlayerPenalty( uuid, seconds ) \
+    setPlayerData(uuid, PD_PENALTY, getPlayerPenalty(uuid)+seconds)
+
+#define getPlayerArmor( uuid ) \
+    getPlayerDataInt(uuid, PD_ARMOR)
+#define setPlayerArmor( uuid, amount ) \
+    setPlayerData(uuid, PD_ARMOR, amount)
+
+#define setPlayerObstacle( uuid, obstacle ) \
+    setPlayerData(uuid, PD_OBSTACLE, obstacle)
+#define getPlayerObstacle( uuid ) \
+    getPlayerDataKey(uuid, PD_OBSTACLE)
+    
+#define setPlayerScore( uuid, score ) \
+    setPlayerData(uuid, PD_SCORE, (float)score)
+#define getPlayerScore( uuid ) \
+    getPlayerDataFloat(uuid, PD_SCORE)
+
+// Scoreboards
+integer SCOREBOARDS;    // 8 bit array
+updateScore(){
+    
+    list scores = [0,0];
+    integer i;
+    for(; i < count(PLAYER_DATA); i += PD_STRIDE ){
+        
+        integer team = l2i(PLAYER_DATA, i+PD_TEAM);
+        scores = llListReplaceList(
+            scores, 
+            (list)(l2i(scores, team)+l2i(PLAYER_DATA, i+PD_PENALTY)), 
+            team, 
+            team
+        );
+        
+    }
+    
+    string texture = "d72fed9b-e077-6ea1-fd98-9b28d879fd21";
+    for(i = 0; i < 2; ++i ){
+        
+        integer prim = ((SCOREBOARDS >> (i*8))&0xFF);
+        
+        string score = (string)l2i(scores, i);
+        integer f;
+        
+        for( f = llStringLength(score); f < 6; ++f )
+            score = "0"+score;
+        
+        list data;
+        for( f = 0; f < 6; ++f ){
+            
+            integer n = (integer)llGetSubString(score, f, f);
+            data += (list)PRIM_TEXTURE + (2+f) + texture + 
+                <0.0625, 1, 0> + 
+                <-0.46875+n*0.0625, 0, 0> + 
+                0
+            ;
+            
+        }
+        llSetLinkPrimitiveParamsFast(prim, data);
+        
+    }
+    
+}
+
+#define MAX_AROUSAL 3
+setPlayerArousal( key id, int amount ){
+    
+    if( amount > MAX_AROUSAL )
+        return;
+    
+    // Update the arousal bar
+    Gui$setBarPerc( id, "AROUSAL", (float)amount/MAX_AROUSAL );
+    setPlayerData(id, PD_AROUSAL, amount);
+    
+    if( amount == MAX_AROUSAL ){
+        
+        float score = getPlayerScore(id);
+        if( score > 0 )
+            setPlayerScore(id, score+30);   // Add to the total score if they're on the platform
+
+        addPlayerPenalty(id, 30);       // Always add to penalty. It's used both for the meter and added to score when they finish their run.
+        updateScore();
+        
+        // Player reached max arousal
+        AnimHandler$anim(id, "got_pain_highpri", TRUE, 5, 0);
+        Rlv$setFlags(id, RlvFlags$IMMOBILE, TRUE);
+        
+        // Set a timer to reset their position
+        setTimeout("UF:"+(str)id, 5);
+        
+        integer armor = getPlayerArmor(id);
+        if( armor > 0 ){
+            
+            int a = armor;
+            --armor;
+            setPlayerArmor(id, armor);
+            Rlv$setClothes( id, a, a, a, a, a );
+            
+        }
+        
+    }
+    
+}
+#define getPlayerArousal( uuid ) \
+    getPlayerDataInt(uuid, PD_AROUSAL)
+    
+#define setPlayerCheckpoint( uuid, pos, rot ) \
+    setPlayerData(uuid, PD_CHECKPOINT, pos); \
+    setPlayerData(uuid, PD_CHECKPOINT_ROT, rot)    
+#define getPlayerCheckpoint( uuid ) \
+    getPlayerDataVec( uuid, PD_CHECKPOINT )
+    
+#define getPlayerCheckpointRot( uuid ) \
+    getPlayerDataRot( uuid, PD_CHECKPOINT_ROT )
+    
+#define setPlayerTeam( uuid, team ) \
+    setPlayerData(uuid, PD_TEAM, team)
+#define getPlayerTeam( uuid ) \
+    getPlayerDataInt(uuid, PD_TEAM)
+
+
+// Callback to check player trap viability
+integer canTrapPlayer( key trap, key player ){
+    return !isPlayerInvul(player);
+}
+
+// Checks if every player has a score assigned to them
+// returns 2 if all players are done, returns 1 if all players on one team are done
+integer isGameCompleted(){
+    
+    integer teamsCompleted = 3;
+    
+    forPlayer( index, player )
+        
+        if( getPlayerScore(player) <= 0 ){
+            
+            integer team = getPlayerTeam(player);
+            teamsCompleted = teamsCompleted &~ (1<<team);
+            if( !teamsCompleted )
+                return FALSE;
+            
+        }
+        
+    end
+    
+    if( teamsCompleted == 3 )
+        return 2;
+    return 1;
+    
+}
+
+// Events
+onGameStart(){
+    
+    updateScore();
+    // Called when the game starts loading the meshes. 
+    integer teams = l2i(GCONF, 0);  // GCONF is set by DialogHelper on game start
+                                    // See #Dialog for GCONF definitions
+
+    CLOCKSTATE = 0;
+
+    // We can initiate the players here, by configuring them, setting up bars etc
+    forPlayer( index, player )
+        
+        setPlayerTeam( player, (teams & (1 << index))>0 );
+        
+        Rlv$setMaxSprint( player, 3 );
+        
+        integer armor = 3;
+        Rlv$setClothes( player, armor, armor, armor, armor, armor );
+        
+        // Create arousal bar
+        Gui$createBar( player, "AROUSAL", "<1,0,1>", "<1,.75,1>" );
+        Gui$setBarPerc( player, "AROUSAL", 0 );
+        // Preload custom instruction
+        Gui$preloadInstruction( player, CUSTOM_TEXTURE, 1 );
+        
+    end
+    
+    
+}
+
+list onGameEnd(){
+    
+    unsetTimer("CLOCK");
+    
+    // Scores are sent to #Dialog, let's calculate an average for both teams
+    list scores = [0,0];
+    list numPlayers = [0,0];
+    forPlayer( index, player )
+        
+        integer team = getPlayerTeam(player);
+        float score = getPlayerScore(player);
+        if( team == 0 || team == 1 ){
+            
+            scores = llListReplaceList(
+                scores, 
+                (list)(l2f(scores,team)+score),
+                team, 
+                team
+            );
+            numPlayers = llListReplaceList(
+                numPlayers,
+                (list)(l2i(numPlayers, team)+1),
+                team,
+                team
+            );
+            
+        }
+        
+    end
+    
+    integer i;
+    for( ; i < count(scores); ++i ){
+        
+        if( l2i(numPlayers, i) ){
+            scores = llListReplaceList(
+                scores, 
+                (list)(l2f(scores, i)/l2i(numPlayers, i)),
+                i, i
+            );
+        }
+        
+    }
+    
+    integer winner = l2f(scores, 1) > 0 && l2f(scores, 0) > l2f(scores, 1);
+    string winnerText = "TEAM "+(str)winner+" wins!\n";
+    winnerText += "Average Scores:\n";
+    winnerText += "Team 0: "+l2s(scores, 0)+" sec\n";
+    winnerText += "Team 1: "+l2s(scores, 1)+" sec\n";
+    
+    forPlayer( _idx, player )
+        
+        llRegionSayTo(player, 0, winnerText);
+        Gui$removeBars( player, "AROUSAL" + "CD" );
+        LevelRepo$detach( player, "HUD:Water Balloon Att" );
+        Gui$clearInstruction( player, 0 );
+        Gui$clearInstruction( player, 1 );
+
+    end
+    
+    return scores;
+    
+}
+
+onRoundStart(){
+    
+    // We only have one round in this level
+    // So in this case, it's only raised when the level has loaded
+    forPlayer( index, player )
+        
+        integer team = getPlayerTeam(player);
+        
+        vector startPos = START_A;
+        if( team )
+            startPos = START_B;
+        startPos += llGetRootPosition();
+
+        // Set the sprint instruction on screen
+        Gui$setDefaultInstruction( player, Gui$INSTRUCTION_SPRINT, 0, 6 );
+        Gui$setInstruction( player, 1, CUSTOM_TEXTURE, 1, CUSTOM_TEXTURE_X, CUSTOM_TEXTURE_Y, 6);
+        
+        
+        // Warp player to the start
+        setPlayerCheckpoint(player, startPos, STARTROT);
+        warpPlayerToSurface( player, startPos, STARTROT, FALSE );
+        
+    end
+    
+}
+
+onCountdownFinished(){
+    // Unsit is handle automatically    
+}
+
+updateClock(){
+    
+    if( !CLOCKSTATE || CLOCKSTATE > 3)
+        return;
+    
+    integer inst = 2;
+    if( CLOCKSTATE == 2 )
+        inst = 3;
+    else if( CLOCKSTATE == 3 )
+        inst = 4;
+    
+    forPlayer( index, player )
+        Gui$setInstruction( 
+            player, 
+            inst, 
+            CUSTOM_TEXTURE, 
+            2, 
+            CUSTOM_TEXTURE_X, CUSTOM_TEXTURE_Y, 
+            6
+        );
+    end
+}
+
+assignScore( key player ){
+    
+    // Here we use the automatic value ROUND_START_TIME to calculate how long it took
+    float score = getPlayerScore(player);
+    if( score > 0 )
+        return;
+    
+    setPlayerScore( player, llGetTime()-ROUND_START_TIME+getPlayerPenalty(player) );
+    
+}
+
+
+
+
+
+
+// ObstacleScript events start
+#include "ObstacleScript/begin.lsl"
+
+// Sets up automation of the game handler
+gameHelperEventHandler();
+//gameHelperAutoWater(5); // Can be used to automate falling in the water
+//gameHelperHandleBalloonHit( 4, isPlayerInvul ) // Can be used to automat balloon hits
+
+onStateEntry()
+
+    gameHelperStateEntry();
+    setInterval("_WATER", 3);
+    
+    links_each(nr, name,
+        
+        if( llGetSubString(name, 0, 9) == "ScoreBoard" ){
+            
+            integer n = (integer)llGetSubString(name, -1, -1);
+            SCOREBOARDS = SCOREBOARDS | nr << (n*8);
+            
+        }
+        
+    )
+    
+    updateScore();
+ 
+end
+
+onTrapHit( trap, players )
+        
+    // Pass a callback function
+    _TRAPS_autoSeat( canTrapPlayer );
+
+end
+
+// Handle unsitting from a trap
+onTrapUnseated( trap, players )
+
+    integer i;
+    for(; i < count(players); ++i ){
+        
+        key player = l2k(players, i);
+        setPlayerInvul(player, INVUL_DURATION);
+        setPlayerArousal(player, getPlayerArousal(player)+1);
+        
+    }
+    
+end
+
+onShimmyWallHit( object, start, players )
+    
+    if( !start )
+        return;
+        
+    integer i;
+    for(; i < count(players); ++i )
+        setPlayerArousal(l2k(players, i), getPlayerArousal(l2k(players, i))+1);
+ 
+end
+
+onProjectileHit( projectile, obj )
+    
+    if( llGetAgentSize(obj) != ZERO_VECTOR ){
+        
+        if( llGetAgentInfo(obj) & AGENT_SITTING || isPlayerInvul(obj) )
+            return;
+        
+        
+        float score = getPlayerScore(obj);
+        
+        vector owner = prPos(llGetOwnerKey(projectile));
+        vector spos = prPos(obj);
+        vector offs = spos-owner;
+        offs.z = 0;
+        float time = 0.5;
+        
+        float push = 2;
+        if( score > 0 )
+            push = 4;
+            
+        spos += llVecNorm(offs)*push;
+        
+        Rlv$damageSprint( obj, 1 );
+        Rlv$target(
+            obj,
+            spos, 
+            .1, 
+            time
+        );
+        
+        // Add a time penalty for getting hit on the platform
+        if( score > 0 ){
+            
+            setPlayerArousal(obj, getPlayerArousal(obj)+1);
+            setPlayerInvul(obj, 5); // Prevents being sent to checkpoint
+            setPlayerScore(obj, score+10);
+            addPlayerPenalty(obj, 10);
+            updateScore();
+            
+        }
+         
+    }
+     
+end
+
+// When player uses a climbable object
+onStairSeated( hud, stair, seated )
+
+    key player = llGetOwnerKey(hud);
+    
+    // Store the key of the object they sat on
+    if( !seated )
+        stair = "";
+    setPlayerObstacle( hud, stair );
+    
+    if( llKey2Name(stair) == "Shimmy Wall" )
+        Rlv$exitMouselook(player);
+        
+
+end
+
+onTrigger( object, player, label )
+    
+    integer team = getPlayerTeam(player);
+    
+    if( 
+        (label == "FINISH" && team == 0) ||
+        (label == "BFINISH" && team == 1)
+    ){
+
+        assignScore(player);
+        
+        if( GSETTINGS & GS_ROUND_STARTED ){
+            
+            integer completion = isGameCompleted();
+            
+            if( completion == 2 ){
+                
+                GSETTINGS = GSETTINGS&~GS_ROUND_STARTED;
+                setTimeout("END_GAME", 3);
+                
+            }
+            else if( completion == 1 && !CLOCKSTATE ){
+                
+                ++CLOCKSTATE;
+                setTimeout("CLOCK", 60);
+                updateClock();
+                
+            }
+        
+        }
+            
+        // Set checkpoint and teleport the player
+        vector checkpoint = PLATFORM_A;
+        rotation rot;
+        if( team ){
+            checkpoint = PLATFORM_B;
+            rot = llEuler2Rot(<0,0,PI>);
+        }
+        checkpoint += llGetRootPosition();
+        
+        setPlayerInvul(player, 5);
+        setPlayerCheckpoint(player, checkpoint, rot);
+        warpPlayerToSurface( player, checkpoint, rot, TRUE );
+        
+        // Attach the balloon and create a balloon bar
+        Gui$createBar( player, "CD", "<.5,1,1>", "<.75,1,1>" );
+        Gui$tweenBar( player, "CD", 0, 0, 0 );  // Make it a smooth tween bar
+        
+        LevelRepo$attach( player, "HUD:Water Balloon Att" );
+        Gui$setDefaultInstruction( player, Gui$INSTRUCTION_LCLICK_THROW, 0, 6 );
+        Gui$setInstruction( player, 0, CUSTOM_TEXTURE, 1, CUSTOM_TEXTURE_X, CUSTOM_TEXTURE_Y, 6);
+        
+        setTimeout("IN:"+(str)player, 6);
+        
+    }
+    // Makes sure you can only use a checkpoint for your team
+    else if(
+        (llGetSubString(label, 2, 2) != "B" && team == 0) ||
+        (llGetSubString(label, 2, 2) == "B" && team == 1)
+    ){
+        
+        // Don't change for players on a platform
+        if( getPlayerScore(player) > 0 )
+            return;
+        setPlayerCheckpoint( player, prPos(object), prRot(player) );
+        
+        
+    }    
+
+end
+
+handleTimer( "END_GAME" )
+    
+    endGame();
+
+end
+
+handleTimer( "_WATER" )
+
+    
+    vector gpos = llGetRootPosition();
+    if( GSETTINGS & GS_ROUND_STARTED ){
+        forPlayer( index, player )
+        
+            float Z = 5;
+            if( getPlayerScore(player) > 0 )
+                Z = 11; // Knocked off the platform
+                
+            vector pos = prPos(player);
+            
+            if( pos.z < gpos.z+Z && !isPlayerInvul(player) ){
+                
+                warpPlayerToSurface( 
+                    player, 
+                    getPlayerCheckpoint(player), 
+                    getPlayerCheckpointRot(player), 
+                    TRUE 
+                );
+                
+            }
+        end
+    }
+end
+
+handleTimer( "CLOCK" )
+    
+    ++CLOCKSTATE;
+    updateClock();
+    
+    float t;
+    if( CLOCKSTATE == 2 )
+        t = 50;
+    else if( CLOCKSTATE == 3 )
+        t = 10;
+    else{
+        
+        // Add penalties and end game
+        forPlayer( index, player )
+            
+            int score = (int)getPlayerScore(player);
+            if( score == 0 )
+                addPlayerPenalty(player, 60);
+                
+            assignScore(player);            
+        end
+        
+        updateScore();
+        endGame();        
+        return;
+        
+    }
+        
+    setTimeout("CLOCK", t);
+
+end
+
+onTimer( id )
+    
+    // Max arousal faded
+    if( llGetSubString(id, 0, 2) == "UF:" ){
+        
+        key player = llGetSubString(id, 3, -1);
+        
+        Rlv$unsetFlags(player, RlvFlags$IMMOBILE, TRUE);
+        Rlv$unSit( player, TRUE );
+        warpPlayerToSurface( 
+            player, 
+            getPlayerCheckpoint(player), 
+            getPlayerCheckpointRot(player), 
+            TRUE
+        );
+        
+        setPlayerInvul(player, 5);
+        
+        setTimeout("AR:"+(str)player, 2);
+        
+    }
+    else if( llGetSubString(id, 0, 2) == "AR:" ){
+        
+        key player = llGetSubString(id, 3, -1);
+        setPlayerArousal(player, 0);
+        Gui$setBarPerc( player, "AROUSAL", 0 );
+        
+    }
+
+
+end
+
+#include "ObstacleScript/end.lsl"
 ```
