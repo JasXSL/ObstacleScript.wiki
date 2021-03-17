@@ -25,7 +25,7 @@ Then wear the HUD and say `debug Level` in chat to update these scripts with the
 
 ![](https://i.imgur.com/wKC6QKY.png)
 
-Drop these 3 template scripts from the script folder into the Game Controller: `#Dialog`, `#Game`, and `#Obstacles`. Then drop any assets you want to use into the Game Controller. It's not that important that you drop the assets in immediately, but they need to be there before you play the game. 
+Drop these 3 template scripts from the script folder into the Game Controller: `#Dialog`, `#Game`, and `#Obstacles`. Then drop any assets you want to use into the Game Controller. It's not that important that you drop the assets in immediately, but they need to be there before you play the game. If you're looking for official assets, rez the HUD to the ground (or edit linked parts and scroll down) and edit the red box.
 
 ## 4. Adding Assets
 
