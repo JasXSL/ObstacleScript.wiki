@@ -20,7 +20,7 @@ Welcome to the ObstacleScript wiki!
 | TRUNCATE ALL | n/a | Purges the entire DB, removing all spawns from your level. Make sure to take a backup before doing this. |
 | CLOSE | n/a | Despawns any spawned assets |
 | LIST | n/a | Outputs a list of the spawn table, with indexes for each spawn. **Important: When you delete an asset from the list, the indexes will change. Always list the assets before deleting or modifying one.** |
-| DELETE | (int)idx | Deletes a single item by index |
+| DELETE | (int)idx0 (int)idx1... | Deletes items by index. You can also use a range, ex: "DELETE 1-3" will delete assets 1,2,3 |
 | SETGROUP | (int)idx, (str)group | Changes the spawn group for an item by index. |
 | SETDESC | (int)idx, (str)desc | Changes the saved description for an item by index. |
 | LOAD | (str)group="" | Spawns an asset group as dummies. |
