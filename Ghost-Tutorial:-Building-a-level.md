@@ -33,10 +33,21 @@ Navigation for the ghost is very simple. You use a prim (any prim will do, I use
 1. Create a prim, such as a cube. Name it PORTAL. I usually make the face in the positive X direction red.
 2. Position it in a doorway.
 3. Set the description to <FROMROOM_SHORTNAME>:<TOROOM_SHORTNAME> where negative X is pointing towards FROMROOM and positive is pointing towards TOROOM.<br /><img src="https://i.gyazo.com/1c37daca9f6c1256e72856666890cd65.png">
-4. Link your portal object to the map and change its physics shape type to NONE.
+4. Link your portal object to the map and change its physics shape type to NONE, and then make it transparent.
 5. Repeat for all doorways. Note that the ghost will try to go 1m behind/in front of the marker when it goes between rooms. For some types of stairs to work, you may want to add the stair as a separate "room". Experiment with it. The ghost won't get stuck when moving between rooms, but it may teleport through walls if you don't set this up correctly.
 
 
 # Setting up room markers
+
+Room markers are used to tell the game which area is which room, and uses boxes to mark these.
+
+1. Drag a ROOMMARKER object out from the monitor in the truck.
+2. Resize it to fill an entire room
+3. Touch it to store the scale in the description.
+4. Edit the marker and change the second entry to the short name of the room.
+5. Say SAVE rooms to save it. If you mess up or want to change something, refer to the commands on the wiki index page.<br /><img src="https://i.gyazo.com/5cc04b8b3280a84da6920d59be82ec27.jpg">
+6. Repeat this process for all the rooms that the ghost should be able to visit. Ghosts will never enter an area that isn't inside a room marker. Room markers may overlap slightly. A room can use multiple room markers as long as they all use the same shortname (if the room isn't box shaped for an example).
+
+
 
 # Adding ghost spawn locations
