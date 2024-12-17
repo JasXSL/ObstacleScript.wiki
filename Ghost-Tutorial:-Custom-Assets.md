@@ -13,7 +13,7 @@ Props are things the ghost can interact with. There's some boilerplate code in p
 5. Set the description to `GI$3$<0,1,0>`. The 3 is a bitwise combination that says to allow stains and to let the ghost automatically throw this item. See [GhostInteractive](https://github.com/JasXSL/ObstacleScript/blob/master/headers/Obstacles/Ghost/GhostInteractive.lsh) for more info.
 6. Pick it up and put it into the level monitor. You can now add it to the level like you did in the placing props tutorial.
 
-If you want the prop to have custom behaviors when the ghost interacts with it (such as play a sound), you can do so by using a LocalConf script provided in the devkit for props.
+If you want the prop to have custom behaviors when the ghost interacts with it (such as play a sound), you can do so by using a LocalConf script provided in the devkit for props. Or just edit an existing asset that does something similar to what you want.
 
 ### Doors
 
