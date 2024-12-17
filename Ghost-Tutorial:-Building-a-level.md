@@ -20,9 +20,22 @@ The dev kit comes with the truck used in most phasmo levels. The truck isn't nee
 
 # Preparing rooms in the script templates
 
+1. Edit the `#Nodes` script.
+2. Edit the ROOMS list. The ROOMS list has a stride of 3: [(str)shortName, (str)fullName, (int)flags]. Currently the only flag used is ROOM_PLUMBED and is used for the Gooryo to teleport between plumbed rooms.
+3. Come up with short names, full names, and flags for each room that you want the ghost to be able to visit. Don't add any areas outside of the ghost's play area, such as outdoors in a house if you only intend for the ghost to be indoors.
 
+We will be referring to the nodes list a lot in coming steps. When you compile, the script will probably complain about missing room markers. So we'll add those next.
 
 # Setting up the navmesh
+
+Navigation for the ghost is very simple. You use a prim (any prim will do, I use a default cube) where the X axis goes between rooms. No scripts are needed, we use the description.
+
+1. Create a prim, such as a cube. Name it PORTAL. I usually make the face in the positive X direction red.
+2. Position it in a doorway.
+3. Set the description to <FROMROOM_SHORTNAME>:<TOROOM_SHORTNAME> where negative X is pointing towards FROMROOM and positive is pointing towards TOROOM.<br /><img src="https://i.gyazo.com/1c37daca9f6c1256e72856666890cd65.png">
+4. Link your portal object to the map and change its physics shape type to NONE.
+5. Repeat for all doorways. Note that the ghost will try to go 1m behind/in front of the marker when it goes between rooms. For some types of stairs to work, you may want to add the stair as a separate "room". Experiment with it. The ghost won't get stuck when moving between rooms, but it may teleport through walls if you don't set this up correctly.
+
 
 # Setting up room markers
 
