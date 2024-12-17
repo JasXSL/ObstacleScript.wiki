@@ -11,10 +11,16 @@ You can setup environment, soundspace, and footsteps by editing the prims that p
 * Environment is setup by task WL$<uuid> and accepts a uuid for an EEP sky setting. Ex: `WL$b1feea57-fed9-e7d9-d90e-c08adfdd9d33`. Just like soundspace, environment persists until the user walks over a prim with a different sound setting.
 
 A full example of a map floor setting: `tFS$SNW$$WL$b1feea57-fed9-e7d9-d90e-c08adfdd9d33$$SS$ru$0.2`
- 
 
+# Placing the start point
+
+The dev kit comes with the truck used in most phasmo levels. The truck isn't needed, but the scripts and assets in the monitor are. The monitor contains all the scripts and assets used in the level. Note that most of the assets used in the level are updated from the HUD, meaning you can't customize them unless you change their name.
+
+**Take a backup of your level**, then link the start point to the level. But note that you'll need to re-fetch the scripts before testing anything. 
 
 # Preparing rooms in the script templates
+
+
 
 # Setting up the navmesh
 
