@@ -10,7 +10,7 @@ Props are things the ghost can interact with. There's some boilerplate code in p
 2. Next I'm going to edit an existing asset (Blueberry soda) and unlink the STAINS prim. If you don't want a round STAINS prim you can pick any of the other assets that support handprints.
 3. I'll position the STAINS prim to the bucket so I can see it. A pro tip is to create a temporary light prim to make it more visible.
 4. Make the STAINS prim physics shape type None (not required, but recommended).
-5. Set the description to `GI$3$<0,1,0>`. The 3 is a bitwise combination that says to allow stains and to let the ghost automatically throw this item. See [GhostInteractive](https://github.com/JasXSL/ObstacleScript/blob/master/headers/Obstacles/Ghost/GhostInteractive.lsh) for more info.
+5. Set the description to `GI$3$<0,1,0>`. The 3 is a bitwise combination that says to allow stains and to let the ghost automatically throw this item. See [Descriptions](https://github.com/JasXSL/ObstacleScript/blob/master/shared/Descriptions.lsh) for more info.
 6. Pick it up and put it into the level monitor. You can now add it to the level like you did in the placing props tutorial.
 
 If you want the prop to have custom behaviors when the ghost interacts with it (such as play a sound), you can do so by using a LocalConf script provided in the devkit for props. Or just edit an existing asset that does something similar to what you want.
