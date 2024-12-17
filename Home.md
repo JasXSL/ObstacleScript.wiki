@@ -8,7 +8,10 @@ Welcome to the ObstacleScript wiki!
     * [Setting up a Level](Level%20Setup)
     * [Obstacle Course Part 1: Building a Level](Obstacle-Course-Tutorial%3A-Building-a-level)
     * [Obstacle Course Part 2: Scripting](Obstacle-Course-Tutorial%3A-Scripting)
-4. [Creating a custom asset](Asset-Tutorial).
+    * [Ghost Part 1: Building the Level](Ghost-Tutorial%3A-Building-a-level)
+    * [Ghost Part 2: Placing Assets](Ghost-Tutorial%3A-Placing-Assets)
+    * [Ghost Part 3: Custom Assets](Ghost-Tutorial%3A-Custom-Assets)
+4. [Creating a generic custom asset](Asset-Tutorial).
 
 
 
