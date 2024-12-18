@@ -2,6 +2,8 @@
 
 Note that currently the navmesh markers need to be linked to the root prim. Try to fit all the doors within a 40x40x40m area, and try to stick to a single linkset if possible (max 256 links).
 
+Set the object description of your level to `LEVEL`. Only objects that have a root prim with a LEVEL description will allow players to drop items on it.
+
 ## Setting up EEP & Soundspace
 
 You can setup environment, soundspace, and footsteps by editing the prims that players walk on and changing their description, no code is needed. xMod uses exactly the same syntax as GoThongs, tasks being an array separated from their args by $ and separated from other tasks with $$. Ex: task0$arg0$arg1...$$task1$arg0$arg1...
