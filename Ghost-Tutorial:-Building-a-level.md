@@ -2,6 +2,8 @@
 
 Note that currently the navmesh markers need to be linked to the root prim. Try to fit all the doors within a 40x40x40m area, and try to stick to a single linkset if possible (max 256 links).
 
+Your level should have an "anchor". A prim underneath the level that acts as a root prim.
+
 Set the object description of your level to `LEVEL`. Only objects that have a root prim with a LEVEL description will allow players to drop items on it.
 
 ## Setting up EEP & Soundspace
