@@ -17,11 +17,19 @@ All items are spawned from the monitor prim. Many of the Phasmophilia props are 
 2. Lights use full names instead of short names. Set the description of the lights and light switch to `$["Fullname"]` ex: `$["Kitchen"]`
 3. Test your lights by using the SPAWN command.
 
+### Custom ghost events
 
-# Required assets
-1. Punishment devices
-2. Ouija boards
-3. Vibrator
-4. Closet junk
+"Sittable" Custom ghost events can be added as well. Currently this only involves the "Ghosthands Evt" asset. Make sure it's in the monitor, then place it below the level and just save it using the SAVE command, no group is needed.
+
+### Required assets
+1. Punishment devices: Add to empty group.
+2. Ouija boards: Add to OUIJA.
+3. Vibrator: Add to VIB.
+4. Closet junk: Add to CJ.
+5. Breaker: Add to empty.
+6. STATBOARD: Add to empty.
+7. GHOST_BOARD: Add to empty.
+
+# Using a different ghost.
 
 
