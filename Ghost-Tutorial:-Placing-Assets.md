@@ -13,6 +13,9 @@ All items are spawned from the monitor prim. Many of the Phasmophilia props are 
 
 ### Lights
 
+1. Rez the lights you want in a room, and then rez a light switch.
+2. Lights use full names instead of short names. Set the description of the lights and light switch to `$["Fullname"]` ex: `$["Kitchen"]`
+3. Test your lights by using the SPAWN command.
 
 
 # Required assets
