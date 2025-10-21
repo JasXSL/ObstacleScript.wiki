@@ -9,29 +9,30 @@ All items are spawned from the monitor prim. Many of the Phasmophilia props are 
 
 ### Doors
 
-1. Same as props except you can change the description. See [Custom Assets](Ghost-Tutorial:-Custom-Assets) for more info about the description.
+1. Same as props except you can change the description. See [Custom Assets](Ghost-Tutorial:-Custom-Assets) for more info about the description. Save these by saying `SAVE sys` to make sure they spawn before players are allowed outside the start point.
 
 ### Lights
 
 1. Rez the lights you want in a room, and then rez a light switch.
 2. Lights use full names instead of short names. Set the description of the lights and light switch to `$["Fullname"]` ex: `$["Kitchen"]`
+3. Save your lights using `SAVE lights` to make sure they spawn before players are allowed outside the truck.
 3. Test your lights by using the SPAWN command.
 
 ### Custom ghost events
 
-"Sittable" Custom ghost events can be added as well. Currently this only involves the "Ghosthands Evt" asset. Make sure it's in the monitor, then place it below the level and just save it using the SAVE command, no group is needed.
+"Sittable" Custom ghost events can be added as well. Currently this only involves the "Ghosthands Evt" asset. Make sure it's in the monitor, then place it below the level and just save it using the `SAVE sys` command.
 
 ### Required assets
 
 There are a few assets required by the game for affixes and such that each level must have.
 
-1. Punishment devices: Currently "Kittelskrev" and "BondageChair". You'll need to add 4 of these to the level. You can use any number of the same one, but I usually add 2 of each. Save them without a group.
-2. Weegieboard: You should place these at multiple locations. Just make sure to save them to the group `OUIJA`. 
-3. Vibrator: You should place these at multiple locations. Save to the group `VIB`.
-4. Closet junk: Used in the "fewer hiding places" affix. Save to the group `CJ`.
-5. Breaker: Place only one. Save to an empty group.
-6. STATBOARD: Place in the truck and SAVE to an empty group.
-7. GHOST_BOARD: Place in the truck and SAVE to an empty group.
+1. Punishment devices: Currently "Kittelskrev", "BondageChair", and "Wandmachine". You'll need to add 4 of these to the level. You can use any number of the same one, but I usually add 2 of each. Save them with `SAVE sys`.
+2. Weegieboard: You should place these at multiple locations. Just make sure to save them with `SAVE OUIJA`. 
+3. Vibrator: You should place these at multiple locations. Save with `SAVE VIB`.
+4. Closet junk: Used in the "fewer hiding places" affix. Save with `SAVE CJ`.
+5. Breaker: Place only one. Save with `SAVE SYS`
+6. STATBOARD: Place in the truck and `SAVE SYS`
+7. GHOST_BOARD: Place in the truck and `SAVE SYS` to an empty group.
 
 ### Rotating the truck
 
