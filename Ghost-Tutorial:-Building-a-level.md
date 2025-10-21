@@ -22,6 +22,11 @@ The dev kit comes with the truck used in most phasmo levels. The truck isn't nee
 
 **Take a backup of your level**, then link the start point to the level. But note that you'll need to re-fetch the scripts before testing anything. 
 
+**WARNING**
+- **THE GAME CONTROLLER PRIM MUST BE WITHIN LISTENING RANGE OF THE ROOT PRIM. CHANGING THE ROOT PRIM AFTER PLACING ASSETS WILL REQUIRE YOU TO REPLACE THE ASSETS!**
+- Do not make the truck or parts of the truck be the root prim! The auto placement requires their names to be constant.
+
+
 # Preparing rooms in the script templates
 
 1. Edit the `#Nodes` script.
