@@ -54,7 +54,7 @@ Room markers are used to tell the game which area is which room, and uses boxes 
 2. Resize it to fill an entire room
 3. Touch it to store the scale in the description.
 4. Edit the marker and change the second entry to the short name of the room.
-5. Say SAVE rooms to save it. If you mess up or want to change something, refer to the commands on the wiki index page.<br /><img src="https://i.gyazo.com/5cc04b8b3280a84da6920d59be82ec27.jpg">
+5. Say `SAVE rooms` to save it. If you mess up or want to change something, refer to the commands on the wiki index page.<br /><img src="https://i.gyazo.com/5cc04b8b3280a84da6920d59be82ec27.jpg">
 6. Repeat this process for all the rooms that the ghost should be able to visit. Ghosts will never enter an area that isn't inside a room marker. Room markers may overlap slightly. A room can use multiple room markers as long as they all use the same shortname (if the room isn't box shaped for an example).
 
 # Setting up the player start position
