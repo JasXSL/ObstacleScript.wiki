@@ -30,9 +30,9 @@ There are a few assets required by the game for affixes and such that each level
 2. Weegieboard: You should place these at multiple locations. Just make sure to save them with `SAVE OUIJA`. 
 3. Vibrator: You should place these at multiple locations. Save with `SAVE VIB`.
 4. Closet junk: Used in the "fewer hiding places" affix. Save with `SAVE CJ`.
-5. Breaker: Place only one. Save with `SAVE SYS`
-6. STATBOARD: Place in the truck and `SAVE SYS`
-7. GHOST_BOARD: Place in the truck and `SAVE SYS` to an empty group.
+5. Breaker: Place only one. Save with `SAVE sys`
+6. STATBOARD: Place in the truck and `SAVE sys`
+7. GHOST_BOARD: Place in the truck and `SAVE sys` to an empty group.
 
 ### Rotating the truck
 
