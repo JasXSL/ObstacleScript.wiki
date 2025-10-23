@@ -18,6 +18,10 @@ All items are spawned from the monitor prim. Many of the Phasmophilia props are 
 3. Save your lights using `SAVE lights` to make sure they spawn before players are allowed outside the truck.
 3. Test your lights by using the SPAWN command.
 
+### Static
+
+Static assets (such as furniture) that you can't link due to linkset restrictions can be added to the _STATIC_ spawn group via `SAVE _STATIC_`. Static won't be auto cleaned up with the CLOSE command while developing, and will only be spawned once between rounds.
+
 ### Custom ghost events
 
 "Sittable" Custom ghost events can be added as well. Currently this only involves the "Ghosthands Evt" asset. Make sure it's in the monitor, then place it below the level and just save it using the `SAVE sys` command.
