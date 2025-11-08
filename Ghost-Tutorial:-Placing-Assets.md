@@ -33,7 +33,7 @@ A few notes about non-scripted special cases:
 
 There are a few assets required by the game for affixes and such that each level must have.
 
-1. Punishment devices: Currently "Kittelskrev", "BondageChair", and "Wandmachine". You'll need to add 4 of these to the level. You can use any number of the same one, but I usually add 2 of each. Save them with `SAVE sys`.
+1. Punishment devices: Currently "Kittelskrev", "BondageChair", and "Wandmachine". You'll need to add 4 of these to the level. You can use any number of the same one, but I usually add 2 of each. Save them with `SAVE BD`.
 2. Weegieboard: You should place these at multiple locations. Just make sure to save them with `SAVE OUIJA`. 
 3. Vibrator: You should place these at multiple locations. Save with `SAVE VIB`.
 4. Closet junk: Used in the "fewer hiding places" affix. Save with `SAVE CJ`.
