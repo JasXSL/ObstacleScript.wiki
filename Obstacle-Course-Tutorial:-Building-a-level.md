@@ -20,6 +20,10 @@ Then wear the HUD and say `debug Level` in chat to update these scripts with the
 
 Drop these 3 template scripts from the script folder into the Game Controller: `#Dialog`, `#Game`, and `#Obstacles`. Then drop any assets you want to use into the Game Controller. It's not that important that you drop the assets in immediately, but they need to be there before you play the game. If you're looking for official assets, rez the HUD to the ground (or edit linked parts and scroll down) and edit the red box.
 
+Position yourself at the host start position. This is where the host should be teleported to once they rez the level, not the positions players should start at. Generally this should be next to the Game Controller facing it.
+
+Then say `STARTPOS` to save it as the host start position.
+
 ## 4. Adding Assets
 
 An Asset is a scripted object that gets spawned by the Game Controller, such as a crusher wall or tentacle.
