@@ -23,4 +23,13 @@ The level notecard is a simple config file where each row has a property, follow
 
 ## Categories
 
-You can create and install custom categories with a category notecard.
+You can create and install custom categories with a category notecard. The notecard should be called the name of your category and end with `.category`. For an example, if you wanted the category `Fighting Game` you'd name the notecard `Fighting Game.category`. Categories have the same syntax as levels. All settings properties are required.
+
+| Property Name | Type | Description |
+|---|---|---|
+| Description | String | A short description describing your category. Such as `A basic side-view fighting game where you use your arrow keys E and C to move, attack and block.`. |
+| Color | String | A hex color for the button. Use a light color with no color less than AA. Ex: `#FFAAAA` for light red (ghost uses this). |
+
+## Distributing
+
+There's no built in distribution system, use the marketplace. Add `[xMod Level]` to the name of your level for it to show up in the default search for the HUD.
