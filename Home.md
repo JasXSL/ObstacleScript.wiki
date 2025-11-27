@@ -11,6 +11,7 @@ Welcome to the ObstacleScript wiki!
     * [Ghost Part 1: Building the Level](Ghost-Tutorial%3A-Building-a-level)
     * [Ghost Part 2: Placing Assets](Ghost-Tutorial%3A-Placing-Assets)
     * [Ghost Part 3: Custom Assets](Ghost-Tutorial%3A-Custom-Assets)
+    * [Distributing](Distributing%20Levels)
 4. [Creating a generic custom asset](Asset-Tutorial).
 
 
