@@ -99,6 +99,6 @@ When a user steps on the trapdoor, the `onTrapdoorTrigger( trap, label, player )
 
 ![](https://i.imgur.com/OcrMrGd.png)
 
-Rez a trigger and position/resize it to your liking. Update the description. The first value is the size of the trigger, just copy the size of the box and put it there. The second is a unique ID for the trigger, which is passed to the `onTrigger( object, player, label )` level event. The final value is flags. See the [trigger header file](https://github.com/JasXSL/ObstacleScript/blob/master/headers/Trigger.lsh) for more info.
+Rez a trigger and position/resize it to your liking. Update the description. The first value is the size of the trigger, just copy the size of the box and put it there. The second is a unique ID for the trigger, which is passed to the `onTrigger( object, player, label )` level event. The final value is flags. See the [trigger header file](https://github.com/JasXSL/ObstacleScript/blob/master/headers/Obstacles/Trigger.lsh) for more info.
 
 Next, let's tie everything together in the [Scripting Tutorial](Obstacle-Course-Tutorial%3A-Scripting).
